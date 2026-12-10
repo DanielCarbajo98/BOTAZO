@@ -9,7 +9,7 @@ const { openDb } = require('./src/db');
 const { parsePostUrl } = require('./src/instagram');
 const { parseComments, normalizeUsername } = require('./src/parser');
 const { applyConditions, drawWinners } = require('./src/draw');
-const { fetchComments, isAutoFetchEnabled } = require('./src/comments-provider');
+const { fetchComments, isAutoFetchEnabled, MAX_COMMENTS } = require('./src/comments-provider');
 
 const PORT = Number(process.env.PORT) || 3000;
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
@@ -33,6 +33,7 @@ function createApp({ db = openDb(process.env.DB_PATH || path.join(__dirname, 'da
       try {
         const comments = g.source === 'auto' ? await fetchComments(g.post_url) : g.comments || [];
         const { entries, stats } = applyConditions(comments, g.conditions);
+        if (comments.truncated) stats.truncated = true;
         if (!entries.length) throw new Error('Ningún comentario cumple las condiciones.');
         const draw = drawWinners(entries, g.conditions);
         db.saveResult(id, {
@@ -79,7 +80,7 @@ function createApp({ db = openDb(process.env.DB_PATH || path.join(__dirname, 'da
   app.use(express.json({ limit: '5mb' }));
 
   app.get('/api/config', (_req, res) => {
-    res.json({ autoFetch: isAutoFetchEnabled(), price: PRICE_CENTS / 100, demoPayments: DEMO_PAYMENTS });
+    res.json({ autoFetch: isAutoFetchEnabled(), maxComments: MAX_COMMENTS, price: PRICE_CENTS / 100, demoPayments: DEMO_PAYMENTS });
   });
 
   // Vista previa gratuita: cuántos comentarios válidos hay con esas condiciones

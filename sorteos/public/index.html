@@ -2,14 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sorteo de Instagram por 1€ — Elige ganador al azar | Sorteazo</title>
 <meta name="description" content="Haz tu sorteo de Instagram en 1 minuto por solo 1€. Pega el enlace de la publicación, elige las condiciones (menciones, hashtag) y obtén un ganador al azar con certificado verificable.">
-<link rel="canonical" href="/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sorteo de Instagram por 1€ — Sorteazo">
-<meta property="og:description" content="Elige el ganador de tu sorteo de Instagram al azar, con certificado. Solo 1€.">
-<meta name="theme-color" content="#e0245e">
+<meta property="og:description" content="Elige el ganador de tu sorteo de Instagram al azar, con certificado. Solo 1€, sin registro.">
+<meta name="theme-color" content="#fbf7f4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">
@@ -41,73 +40,119 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a href="/"><span class="logo">🎁</span></a><a href="/">Sorteazo</a></header>
+  <nav class="top">
+    <a class="brand" href="/"><span class="logo">🎁</span>Sorteazo</a>
+    <a class="link" href="#como">¿Cómo funciona?</a>
+  </nav>
 
-  <section class="hero">
-    <h1>Sorteo de Instagram<br><span>por solo 1€</span></h1>
-    <p>Pega el enlace, elige las condiciones y obtén el ganador al azar en segundos.</p>
-  </section>
+  <header class="hero">
+    <span class="pill"><i></i> 1€ por sorteo · sin registro</span>
+    <h1>Elige el ganador de tu<br><span class="grad-text">sorteo de Instagram</span></h1>
+    <p>Pega el enlace, marca las condiciones y obtén un ganador al azar en menos de un minuto.</p>
+    <div class="ticks"><span>100% aleatorio</span><span>Certificado</span><span>Pago seguro</span></div>
+  </header>
 
   <form id="form" novalidate>
-    <div class="card">
-      <p class="step"><span class="num">1</span> Enlace de la publicación</p>
-      <input id="postUrl" type="url" inputmode="url" placeholder="https://www.instagram.com/p/..." required autocomplete="off">
+    <!-- Paso 1 -->
+    <div class="card" id="card1">
+      <div class="step-head"><span class="num">1</span><div><h2>Tu publicación</h2><p>Copia el enlace desde Instagram: ⋯ › Copiar enlace</p></div></div>
+      <div class="field">
+        <input id="postUrl" type="url" inputmode="url" placeholder="instagram.com/p/…" autocomplete="off" aria-label="Enlace de la publicación">
+        <button type="button" class="inline-btn" id="pasteUrl">📋 Pegar</button>
+      </div>
+      <div id="urlStatus" class="status" hidden></div>
     </div>
 
-    <div class="card">
-      <p class="step"><span class="num">2</span> Condiciones</p>
-      <div class="row">
-        <div><label for="winners">Ganadores</label><input id="winners" type="number" min="1" max="20" value="1"></div>
-        <div><label for="minMentions">Menciones mínimas <span class="hint">(@amigos)</span></label><input id="minMentions" type="number" min="0" max="10" value="0"></div>
-      </div>
-      <label class="check"><input id="uniqueUsers" type="checkbox" checked> Una sola participación por persona</label>
-      <details>
-        <summary>Más opciones</summary>
-        <div class="row">
-          <div><label for="alternates">Suplentes</label><input id="alternates" type="number" min="0" max="20" value="0"></div>
-          <div><label for="keyword">Palabra o #hashtag obligatorio</label><input id="keyword" type="text" placeholder="#sorteo"></div>
+    <!-- Paso 2 -->
+    <div class="card" id="card2">
+      <div class="step-head"><span class="num">2</span><div><h2>Condiciones</h2><p>Ajusta solo lo que necesites</p></div></div>
+      <div class="grid3">
+        <div class="counter-box">
+          <span class="label">🏆 Ganadores</span>
+          <div class="stepper"><button type="button" data-for="winners" data-d="-1" aria-label="Menos ganadores">−</button><input id="winners" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Ganadores"><button type="button" data-for="winners" data-d="1" aria-label="Más ganadores">+</button></div>
         </div>
-        <label for="excluded">Excluir usuarios <span class="hint">(tu propia cuenta, colaboradores…)</span></label>
-        <input id="excluded" type="text" placeholder="@mitienda, @colaborador">
-        <label for="title">Nombre del sorteo <span class="hint">(opcional, sale en el certificado)</span></label>
-        <input id="title" type="text" maxlength="80" placeholder="Sorteo de Navidad">
+        <div class="counter-box">
+          <span class="label">🔁 Suplentes</span>
+          <div class="stepper"><button type="button" data-for="alternates" data-d="-1" aria-label="Menos suplentes">−</button><input id="alternates" type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Suplentes"><button type="button" data-for="alternates" data-d="1" aria-label="Más suplentes">+</button></div>
+        </div>
+        <div class="counter-box">
+          <span class="label">👥 Menciones</span>
+          <div class="stepper"><button type="button" data-for="minMentions" data-d="-1" aria-label="Menos menciones">−</button><input id="minMentions" type="number" min="0" max="10" value="0" inputmode="numeric" aria-label="Menciones mínimas"><button type="button" data-for="minMentions" data-d="1" aria-label="Más menciones">+</button></div>
+        </div>
+      </div>
+
+      <label class="switch-row" for="uniqueUsers">
+        <div><b>Una participación por persona</b><small>Si lo apagas, cada comentario válido cuenta como una papeleta</small></div>
+        <span class="switch"><input id="uniqueUsers" type="checkbox" checked><span></span></span>
+      </label>
+
+      <details class="more">
+        <summary>⚙️ Más opciones</summary>
+        <label for="keyword">Palabra o #hashtag obligatorio</label>
+        <input id="keyword" type="text" placeholder="Ej: #sorteo" autocomplete="off">
+        <label for="excluded">Excluir usuarios <span class="hint">· tu cuenta, colaboradores…</span></label>
+        <input id="excluded" type="text" placeholder="@mitienda, @colaborador" autocomplete="off" autocapitalize="off">
+        <label for="title">Nombre del sorteo <span class="hint">· sale en el resultado</span></label>
+        <input id="title" type="text" maxlength="80" placeholder="Ej: Sorteo de Navidad">
       </details>
     </div>
 
-    <div class="card">
-      <p class="step"><span class="num">3</span> Comentarios</p>
+    <!-- Paso 3 -->
+    <div class="card" id="card3">
+      <div class="step-head"><span class="num">3</span><div><h2>Comentarios</h2><p>Los participantes del sorteo</p></div></div>
       <div class="tabs" id="tabs" hidden>
-        <button type="button" data-src="auto" class="on">Automático</button>
-        <button type="button" data-src="manual">Pegar a mano</button>
+        <button type="button" data-src="auto" class="on">⚡ Automático</button>
+        <button type="button" data-src="manual">✍️ Pegar a mano</button>
       </div>
-      <div id="autoBox" hidden>
-        <p class="hint">Descargamos todos los comentarios de la publicación por ti (debe ser pública).</p>
+      <div id="autoBox" class="auto-box" hidden>
+        <span>⚡</span>Leeremos todos los comentarios por ti.<br><small class="hint">La publicación debe ser pública.</small><br><small class="hint" id="autoMax"></small>
       </div>
       <div id="manualBox">
-        <label for="comments">Pega los comentarios <span class="hint">— uno por línea: <code>@usuario texto</code>. También vale CSV o JSON.</span></label>
-        <textarea id="comments" placeholder="@laura_88 ¡Me encanta! @ana @pedro&#10;@carlos.m Participo @lucia"></textarea>
-        <div id="counter" class="counter" hidden></div>
+        <div class="row-between">
+          <label for="comments">Pega aquí los comentarios</label>
+          <button type="button" class="link-btn" id="sample">Ver ejemplo</button>
+        </div>
+        <textarea id="comments" placeholder="@laura_88 ¡Me encanta! @ana @pedro&#10;@carlos.m Participo @lucia&#10;…"></textarea>
+        <div id="counter" class="status" hidden></div>
+        <details class="help">
+          <summary>❓ ¿Cómo copio los comentarios?</summary>
+          <ol>
+            <li>Abre la publicación en el ordenador (instagram.com).</li>
+            <li>Despliega todos los comentarios y selecciónalos con el ratón.</li>
+            <li>Cópialos y pégalos aquí. Entendemos el formato <code>@usuario comentario</code>, una línea por comentario, y también archivos CSV o JSON exportados.</li>
+          </ol>
+        </details>
       </div>
     </div>
 
-    <button class="btn" id="pay" type="submit">Hacer el sorteo · 1€</button>
-    <p class="msg" id="msg" role="alert"></p>
-    <div class="trust"><span>🔒 Pago seguro con Stripe</span><span>✅ Certificado verificable</span><span>⚡ Sin registro</span></div>
+    <div class="paybar">
+      <div class="paybar-in">
+        <div class="sum"><b id="sumTitle">① Pega el enlace</b><span id="sumSub">y elige ganador al momento</span></div>
+        <button class="btn" id="pay" type="submit"><span id="payLabel">Sortear</span> <span class="price">1€</span></button>
+      </div>
+      <p class="msg" id="msg" role="alert"></p>
+    </div>
   </form>
 
-  <section class="faq">
-    <h2>Preguntas frecuentes</h2>
-    <h3>¿Cómo hacer un sorteo en Instagram?</h3>
-    <p>Publica tu sorteo, espera a que la gente comente y pega aquí el enlace. Marca las condiciones, paga 1€ y listo: el ganador aparece al momento.</p>
-    <h3>¿Es justo y aleatorio?</h3>
-    <p>Sí. Usamos un generador criptográfico y te damos un certificado con la semilla y la huella de la lista de participantes para que cualquiera lo pueda comprobar.</p>
-    <h3>¿Puedo exigir que mencionen a amigos?</h3>
-    <p>Sí. Indica cuántas menciones distintas (@) debe tener cada comentario y solo esos participarán.</p>
-    <h3>¿Comprobáis si siguen la cuenta o dieron like?</h3>
-    <p>Instagram no permite comprobarlo de forma fiable desde fuera. Te recomendamos revisarlo manualmente con el ganador y, por eso, puedes sacar suplentes.</p>
+  <section class="info" id="como">
+    <h2>Así de fácil</h2>
+    <div class="how">
+      <div><span class="ico">🔗</span><b>Pega el enlace</b><p>De tu post o reel con el sorteo</p></div>
+      <div><span class="ico">✅</span><b>Marca condiciones</b><p>Menciones, hashtag, suplentes…</p></div>
+      <div><span class="ico">🎉</span><b>Ganador al instante</b><p>Con certificado para compartir</p></div>
+    </div>
   </section>
 
-  <footer>Sorteazo no está afiliado a Instagram ni a Meta.</footer>
+  <section class="info faq">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Cómo hacer un sorteo en Instagram?</summary><p>Publica tu sorteo, espera a que la gente comente y pega aquí el enlace. Marca las condiciones, paga 1€ y listo: el ganador aparece al momento.</p></details>
+    <details><summary>¿Es justo y aleatorio?</summary><p>Sí. Usamos un generador criptográfico y te damos un certificado con la semilla y la huella de la lista de participantes para que cualquiera pueda comprobarlo.</p></details>
+    <details><summary>¿Puedo exigir que mencionen a amigos?</summary><p>Sí. Indica cuántas menciones distintas (@) debe tener cada comentario y solo esos participarán.</p></details>
+    <details><summary>¿Comprobáis si siguen la cuenta o dieron like?</summary><p>Instagram no permite comprobarlo de forma fiable desde fuera. Revísalo con el ganador; si no cumple, pasa al primer suplente.</p></details>
+    <details><summary>¿Tengo que registrarme?</summary><p>No. Pagas 1€ con tarjeta, Apple Pay o Google Pay y recibes el enlace del resultado.</p></details>
+  </section>
+
+  <footer>© Sorteazo · No afiliado a Instagram ni a Meta.</footer>
 </div>
 <script src="/app.js"></script>
 </body>

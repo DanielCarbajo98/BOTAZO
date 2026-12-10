@@ -16,7 +16,8 @@ function fromObjects(items) {
   for (const item of items) {
     if (!item || typeof item !== 'object') continue;
     const username = normalizeUsername(
-      item.username ?? item.user ?? item.ownerUsername ?? item.usuario ?? item.from?.username
+      item.ownerUsername ?? item.owner?.username ?? item.user?.username ?? item.author?.username ??
+        item.from?.username ?? item.username ?? item.user ?? item.usuario
     );
     const text = String(item.text ?? item.comment ?? item.comentario ?? item.message ?? '');
     if (username) out.push({ username, text });

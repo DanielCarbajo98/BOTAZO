@@ -3,7 +3,17 @@
   const $ = (id) => document.getElementById(id);
   const form = $('form');
   const msg = $('msg');
+  const URL_RE = /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,})/i;
+  const SAMPLE = [
+    '@laura_88 ¡Me encanta! Participo con @ana_g y @pedro.lr',
+    '@carlos.m Ojalá toque 🙏 @lucia @marcos_99',
+    '@sofia.rd Participo! @javi.r @nerea',
+    '@marta_bcn Qué pasada 😍',
+    '@laura_88 Otra vez yo @tomas',
+    '@diego.fit @alba.s @raul_m vamos!',
+  ].join('\n');
   let source = 'manual';
+  let valid = 0;
   let previewTimer;
 
   const conditions = () => ({
@@ -14,79 +24,162 @@
     excluded: $('excluded').value,
     uniqueUsers: $('uniqueUsers').checked,
   });
+  const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
 
+  // ---------- Paso 1: enlace ----------
+  function checkUrl() {
+    const v = $('postUrl').value.trim();
+    const st = $('urlStatus');
+    const m = v.match(URL_RE);
+    if (!v) { st.hidden = true; } else if (m) {
+      const kind = /reel/i.test(m[1]) ? 'Reel detectado' : m[1].toLowerCase() === 'tv' ? 'Vídeo detectado' : 'Publicación detectada';
+      st.className = 'status ok';
+      st.innerHTML = `✓ ${kind} <a href="https://www.instagram.com/${m[1].toLowerCase().replace('reels', 'reel')}/${m[2]}/" target="_blank" rel="noopener">Abrir ↗</a>`;
+      st.hidden = false;
+    } else {
+      st.className = 'status bad';
+      st.textContent = 'Ese enlace no parece de una publicación de Instagram.';
+      st.hidden = false;
+    }
+    $('card1').classList.toggle('done', Boolean(m));
+    refresh();
+    return Boolean(m);
+  }
+  $('postUrl').addEventListener('input', checkUrl);
+  $('pasteUrl').addEventListener('click', async () => {
+    try {
+      $('postUrl').value = (await navigator.clipboard.readText()).trim();
+      checkUrl();
+    } catch { $('postUrl').focus(); }
+  });
+  if (!navigator.clipboard?.readText) $('pasteUrl').hidden = true;
+
+  // ---------- Paso 2: contadores ----------
+  function clamp(input) {
+    const min = +input.min, max = +input.max;
+    let v = parseInt(input.value, 10);
+    if (!Number.isFinite(v)) v = min;
+    input.value = Math.min(max, Math.max(min, v));
+    const box = input.parentElement;
+    box.querySelector('[data-d="-1"]').disabled = +input.value <= min;
+    box.querySelector('[data-d="1"]').disabled = +input.value >= max;
+  }
+  document.querySelectorAll('.stepper button').forEach((b) => b.addEventListener('click', () => {
+    const input = $(b.dataset.for);
+    input.value = (parseInt(input.value, 10) || 0) + Number(b.dataset.d);
+    clamp(input);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  document.querySelectorAll('.stepper input').forEach((i) => { clamp(i); i.addEventListener('blur', () => clamp(i)); });
+
+  // ---------- Paso 3: comentarios ----------
   function setSource(src) {
     source = src;
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.src === src));
     $('autoBox').hidden = src !== 'auto';
     $('manualBox').hidden = src !== 'manual';
+    refresh();
   }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSource(b.dataset.src); });
+  $('sample').addEventListener('click', () => {
+    $('comments').value = SAMPLE;
+    preview();
+  });
 
-  fetch('/api/config').then((r) => r.json()).then((cfg) => {
-    if (cfg.autoFetch) { $('tabs').hidden = false; setSource('auto'); }
-    if (cfg.demoPayments) $('pay').textContent = 'Hacer el sorteo · 1€ (modo prueba)';
-  }).catch(() => {});
-
-  $('tabs').addEventListener('click', (e) => { if (e.target.dataset.src) setSource(e.target.dataset.src); });
-
-  if (new URLSearchParams(location.search).has('cancelado')) msg.textContent = 'Pago cancelado. Puedes intentarlo otra vez.';
-
-  // Contador en vivo de participantes válidos
   async function preview() {
     const text = $('comments').value;
     const box = $('counter');
-    if (!text.trim()) { box.hidden = true; return; }
+    if (!text.trim()) { box.hidden = true; valid = 0; refresh(); return; }
     try {
       const r = await fetch('/api/preview', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ comments: text, conditions: conditions() }),
       });
       const s = await r.json();
+      valid = s.valid;
+      const out = s.total - s.valid;
       box.hidden = false;
-      box.className = 'counter ' + (s.valid ? 'ok' : 'bad');
-      const descartes = s.total - s.valid;
+      box.className = 'status ' + (s.valid ? 'ok' : 'bad');
       box.textContent = s.valid
-        ? `✅ ${s.valid} participaciones válidas de ${s.total} comentarios` + (descartes ? ` (${descartes} descartados)` : '')
-        : `⚠️ Ningún comentario válido (${s.total} leídos). Revisa el formato o las condiciones.`;
-    } catch { /* sin conexión: ignorar */ }
+        ? `✓ ${plural(s.valid, 'participación válida', 'participaciones válidas')}` + (out ? ` · ${out} descartad${out === 1 ? 'o' : 'os'}` : '')
+        : `Ningún comentario válido de ${s.total}. Revisa el formato o las condiciones.`;
+    } catch { /* sin conexión */ }
+    refresh();
   }
+
+  // ---------- Resumen y barra de pago ----------
+  function refresh() {
+    const c = conditions();
+    const urlOk = URL_RE.test($('postUrl').value.trim());
+    const commentsOk = source === 'auto' || valid > 0;
+    $('card2').classList.add('done');
+    $('card3').classList.toggle('done', commentsOk);
+
+    const bits = [plural(+c.winners, 'ganador', 'ganadores')];
+    if (+c.alternates) bits.push(plural(+c.alternates, 'suplente', 'suplentes'));
+    if (+c.minMentions) bits.push(plural(+c.minMentions, 'mención', 'menciones'));
+    if (!urlOk) { $('sumTitle').textContent = '① Pega el enlace'; }
+    else if (!commentsOk) { $('sumTitle').textContent = '③ Añade comentarios'; }
+    else { $('sumTitle').textContent = source === 'auto' ? '¡Todo listo!' : `✓ ${plural(valid, 'participante', 'participantes')}`; }
+    $('sumSub').textContent = bits.join(' · ');
+  }
+
   form.addEventListener('input', (e) => {
-    if (e.target.id === 'postUrl' || e.target.id === 'title') return;
+    if (['postUrl', 'title'].includes(e.target.id)) return;
+    refresh();
+    if (source !== 'manual') return;
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(preview, 350);
+    previewTimer = setTimeout(preview, 300);
   });
+
+  fetch('/api/config').then((r) => r.json()).then((cfg) => {
+    if (cfg.autoFetch) {
+      $('tabs').hidden = false;
+      $('autoMax').textContent = `Hasta ${cfg.maxComments.toLocaleString('es-ES')} comentarios. Si tienes más, usa «Pegar a mano».`;
+      setSource('auto');
+    }
+    if (cfg.demoPayments) console.info('Sorteazo: pagos en modo PRUEBA (sin Stripe).');
+  }).catch(() => {});
+
+  if (new URLSearchParams(location.search).has('cancelado')) msg.textContent = 'Pago cancelado. Puedes intentarlo otra vez.';
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.textContent = '';
-    const postUrl = $('postUrl').value.trim();
-    if (!/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\//i.test(postUrl)) {
-      msg.textContent = 'Pega el enlace de una publicación de Instagram.';
-      $('postUrl').focus();
+    if (!checkUrl()) {
+      msg.textContent = 'Primero pega el enlace de tu publicación.';
+      $('card1').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('postUrl').focus({ preventScroll: true });
       return;
     }
-    if (source === 'manual' && !$('comments').value.trim()) {
-      msg.textContent = 'Pega los comentarios de la publicación.';
-      $('comments').focus();
+    if (source === 'manual' && !valid) {
+      msg.textContent = $('comments').value.trim() ? 'Ningún comentario cumple las condiciones.' : 'Pega los comentarios de la publicación.';
+      $('card3').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const btn = $('pay');
+    const old = btn.innerHTML;
     btn.disabled = true;
+    btn.innerHTML = '<span class="spin-sm"></span> Un momento…';
     try {
       const r = await fetch('/api/giveaways', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          postUrl, source, title: $('title').value,
+          postUrl: $('postUrl').value.trim(), source, title: $('title').value,
           comments: source === 'manual' ? $('comments').value : '',
           conditions: conditions(),
         }),
       });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Error');
+      if (!r.ok) throw new Error(data.error || 'Algo ha fallado. Inténtalo de nuevo.');
       location.href = data.checkoutUrl;
     } catch (err) {
       msg.textContent = err.message;
       btn.disabled = false;
+      btn.innerHTML = old;
     }
   });
+
+  window.addEventListener('pageshow', () => { $('pay').disabled = false; }); // al volver atrás desde el pago
+  checkUrl();
 })();

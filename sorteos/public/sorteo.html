@@ -2,58 +2,75 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resultado del sorteo | Sorteazo</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf7f4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><a href="/"><span class="logo">🎁</span></a><a href="/">Sorteazo</a></header>
+<canvas id="confetti"></canvas>
+<div class="wrap" style="padding-bottom:60px">
+  <nav class="top"><a class="brand" href="/"><span class="logo">🎁</span>Sorteazo</a></nav>
 
-  <div id="loading" class="card center">
+  <div id="loading" class="card center stage" style="margin-top:24px">
     <div class="spinner"></div>
-    <p id="loadingText">Confirmando el pago y leyendo los comentarios…</p>
+    <h2 id="loadingTitle">Preparando tu sorteo…</h2>
+    <p id="loadingText">Confirmando el pago</p>
   </div>
 
-  <div id="error" class="card center" hidden>
+  <div id="error" class="card center stage" style="margin-top:24px" hidden>
+    <div style="font-size:42px">😕</div>
     <h2>No se pudo completar el sorteo</h2>
-    <p id="errorText" class="msg"></p>
-    <p class="hint">Si ya has pagado, escríbenos indicando el código de sorteo <b id="errId"></b> y te devolvemos el euro.</p>
-    <a class="btn secondary" href="/">Volver</a>
+    <p id="errorText" style="color:var(--err);font-weight:600;margin:8px 0 12px"></p>
+    <p class="hint">Si ya has pagado, escríbenos con el código <b id="errId"></b> y te devolvemos el euro.</p>
+    <a class="btn dark block" href="/" style="margin-top:18px">Volver al inicio</a>
   </div>
 
-  <div id="rolling" class="card center" hidden>
-    <p class="hint">Eligiendo al azar…</p>
-    <div class="roll" id="roll">@...</div>
+  <div id="rolling" class="card center stage" style="margin-top:24px" hidden>
+    <h2>🎲 Eligiendo al azar…</h2>
+    <p id="rollCount"></p>
+    <div class="slot"><span id="roll">@…</span></div>
   </div>
 
   <div id="result" hidden>
-    <div class="card">
-      <p class="hint center" id="title"></p>
-      <h1 class="center" style="margin:4px 0 6px">🎉 ¡Tenemos ganador!</h1>
+    <div class="card" style="margin-top:18px">
+      <div class="result-head">
+        <span class="emoji">🎉</span>
+        <h1 id="headline">¡Tenemos ganador!</h1>
+        <p id="title"></p>
+      </div>
       <div id="winners"></div>
       <div id="altBox" hidden>
-        <p class="step" style="margin-top:18px">Suplentes</p>
+        <p class="section-title">Suplentes</p>
         <div id="alternates"></div>
       </div>
       <div class="stats">
         <div><b id="sTotal"></b><span>comentarios</span></div>
-        <div><b id="sValid"></b><span>participaciones</span></div>
+        <div><b id="sValid"></b><span>válidos</span></div>
         <div><b id="sUsers"></b><span>personas</span></div>
       </div>
-      <button class="btn" id="share" type="button">Compartir resultado</button>
+      <div class="actions">
+        <button class="btn" id="share" type="button">📤 Compartir</button>
+        <button class="btn light" id="again" type="button">🎊 Celebrar</button>
+      </div>
     </div>
 
-    <div class="card">
-      <p class="step">📜 Certificado</p>
-      <p class="hint" id="certText"></p>
-      <p class="hint">Condiciones: <span id="conds"></span></p>
-      <p class="mono">Código: <span id="cId"></span><br>Semilla: <span id="cSeed"></span><br>Huella SHA-256 de participantes: <span id="cHash"></span></p>
-      <p class="hint"><a id="listLink" href="#">Descargar lista de participantes</a> para comprobar el resultado.</p>
-    </div>
-    <a class="btn secondary" href="/">Hacer otro sorteo</a>
+    <details class="card cert">
+      <summary>📜 Certificado del sorteo</summary>
+      <dl>
+        <dt>Fecha</dt><dd id="cDate"></dd>
+        <dt>Publicación</dt><dd><a id="cPost" target="_blank" rel="noopener"></a></dd>
+        <dt>Condiciones</dt><dd id="conds"></dd>
+        <dt>Código</dt><dd><span class="mono" id="cId"></span></dd>
+        <dt>Semilla aleatoria</dt><dd><span class="mono" id="cSeed"></span></dd>
+        <dt>Huella SHA-256 de participantes</dt><dd><span class="mono" id="cHash"></span></dd>
+      </dl>
+      <p class="hint">Con la semilla y la <a id="listLink" href="#">lista de participantes</a> cualquiera puede repetir el sorteo y comprobar que el resultado es el mismo.</p>
+    </details>
+
+    <a class="btn dark block" href="/">Hacer otro sorteo</a>
   </div>
 </div>
 <script src="/sorteo.js"></script>

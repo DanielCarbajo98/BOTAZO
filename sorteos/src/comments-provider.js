@@ -12,7 +12,10 @@ function isAutoFetchEnabled() {
   return Boolean(process.env.APIFY_TOKEN);
 }
 
-async function fetchComments(postUrl, { limit = Number(process.env.MAX_COMMENTS) || 5000 } = {}) {
+// El actor cobra por comentario (~1,90 $ / 1.000): el límite protege el margen de 1€.
+const MAX_COMMENTS = Number(process.env.MAX_COMMENTS) || 500;
+
+async function fetchComments(postUrl, { limit = MAX_COMMENTS } = {}) {
   if (!isAutoFetchEnabled()) throw new Error('La descarga automática no está configurada.');
   const url = `https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items`;
   const res = await fetch(url, {
@@ -28,7 +31,12 @@ async function fetchComments(postUrl, { limit = Number(process.env.MAX_COMMENTS)
     throw new Error(`No se pudieron descargar los comentarios (HTTP ${res.status}).`);
   }
   const items = await res.json();
-  return parseComments(JSON.stringify(Array.isArray(items) ? items : []));
+  const comments = parseComments(JSON.stringify(Array.isArray(items) ? items : []));
+  if (!comments.length) {
+    throw new Error('No hemos encontrado comentarios. Comprueba que la publicación es pública y tiene comentarios.');
+  }
+  comments.truncated = items.length >= limit; // la publicación tiene más comentarios que el límite
+  return comments;
 }
 
-module.exports = { fetchComments, isAutoFetchEnabled };
+module.exports = { fetchComments, isAutoFetchEnabled, MAX_COMMENTS };

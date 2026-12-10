@@ -45,8 +45,21 @@ comando `npm start` y estas variables (ver `.env.example`):
 | `NODE_ENV=production` | Desactiva el pago de prueba |
 | `STRIPE_SECRET_KEY` | Clave secreta de Stripe |
 | `STRIPE_WEBHOOK_SECRET` | Webhook `checkout.session.completed` → `https://TU-DOMINIO/api/stripe/webhook` |
-| `APIFY_TOKEN` | Opcional: descarga automática de comentarios |
+| `APIFY_TOKEN` | Descarga automática de comentarios (ver abajo) |
+| `MAX_COMMENTS` | Máximo de comentarios por sorteo automático (500 por defecto) |
 | `DB_PATH` | Ruta del SQLite; ponla en un volumen persistente |
+
+## Activar la descarga automática (Apify)
+
+1. Crea una cuenta en apify.com y añade un método de pago.
+2. En *Settings › API & Integrations* copia tu **Personal API token**.
+3. Ponlo como variable `APIFY_TOKEN` en tu hosting (nunca en el código).
+4. Reinicia: aparecerá la pestaña "⚡ Automático" y será la opción por defecto.
+
+Se usa el actor `apify/instagram-comment-scraper` (~1,90 $ por 1.000 comentarios).
+Con `MAX_COMMENTS=500` el coste máximo es ~0,95 $ por sorteo; ajústalo a tu margen.
+Si una publicación tiene más comentarios que el límite, el certificado lo indica
+("sobre los primeros N comentarios") y para esos casos conviene pegar a mano.
 
 ## Límites a tener en cuenta
 
