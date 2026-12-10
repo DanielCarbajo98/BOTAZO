@@ -40,19 +40,21 @@ FUEL_USE_SAMPLE=1 npm run dev
 
 ## ⚠️ Importante: acceso a la API del Ministerio
 
-Desde el servidor de desarrollo en la nube (fuera de España) la API
-`sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/...` devolvía **503** en todas sus rutas,
-mientras que la web principal respondía bien. Parece que bloquea IPs extranjeras o de centros de datos.
+El Ministerio ha movido la API. La web prueba, por este orden:
 
-Antes de desplegar comprueba desde tu ordenador (en España):
+1. `FUEL_API_URL` (si la defines; p. ej. un proxy propio en España)
+2. `https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/...` (dominio nuevo)
+3. `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/...` (antiguo, devuelve 503)
+
+El dominio nuevo corta la conexión TLS desde servidores fuera de España, así que
+comprueba desde tu ordenador:
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
+curl -s -o NUL -w "%{http_code}\n" https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
 ```
 
-- Si da `200` en tu PC pero falla en el hosting: usa un servidor en España (p. ej. un VPS barato en
-  Madrid) que descargue el JSON cada 30 min y lo sirva, y apunta `FUEL_API_URL` a esa URL.
-- `vercel.json` fija la región `cdg1` (París) para estar en la UE.
+Si da `200` en España pero falla en el hosting, hace falta un servidor en España
+(VPS en Madrid) que descargue el JSON cada 30 min y lo sirva; apunta `FUEL_API_URL` a él.
 
 ## Publicar (Vercel, gratis para empezar)
 

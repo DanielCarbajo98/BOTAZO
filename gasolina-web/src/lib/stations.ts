@@ -4,9 +4,16 @@ import { distanceKm } from "./geo";
 import { placeSlug, prettyBrand, prettyPlace } from "./text";
 import { buildSampleResponse } from "./sample";
 
-const API_URL =
-  process.env.FUEL_API_URL ||
-  "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/";
+/**
+ * El Ministerio ha movido la API a energia.serviciosmin.gob.es (mismas rutas y JSON).
+ * Probamos primero el dominio nuevo y luego el antiguo. FUEL_API_URL (si existe) va delante.
+ */
+const API_PATH = "/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/";
+const API_URLS = [
+  process.env.FUEL_API_URL,
+  `https://energia.serviciosmin.gob.es${API_PATH}`,
+  `https://sedeaplicaciones.minetur.gob.es${API_PATH}`,
+].filter((u): u is string => !!u);
 
 /** El Ministerio actualiza cada ~30 min; no tiene sentido pedirlo más a menudo. */
 const TTL_MS = 30 * 60 * 1000;
@@ -122,18 +129,30 @@ function normalize(raw: RawResponse, sample: boolean): Dataset {
   };
 }
 
-async function download(): Promise<RawResponse> {
-  const res = await fetch(API_URL, {
+async function downloadFrom(url: string): Promise<RawResponse> {
+  const res = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (comparador-carburantes)" },
     cache: "no-store",
     signal: AbortSignal.timeout(90_000),
   });
-  if (!res.ok) throw new Error(`API Ministerio respondió ${res.status}`);
+  if (!res.ok) throw new Error(`${url} respondió ${res.status}`);
   const json = (await res.json()) as RawResponse;
   if (!Array.isArray(json.ListaEESSPrecio) || json.ListaEESSPrecio.length === 0) {
-    throw new Error("API Ministerio devolvió una lista vacía");
+    throw new Error(`${url} devolvió una lista vacía`);
   }
   return json;
+}
+
+async function download(): Promise<RawResponse> {
+  const errors: string[] = [];
+  for (const url of API_URLS) {
+    try {
+      return await downloadFrom(url);
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : String(err));
+    }
+  }
+  throw new Error("Ninguna URL de la API respondió: " + errors.join(" | "));
 }
 
 let current: Dataset | null = null;
