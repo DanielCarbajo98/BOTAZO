@@ -53,8 +53,24 @@ comprueba desde tu ordenador:
 curl -s -o NUL -w "%{http_code}\n" https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/
 ```
 
-Si da `200` en España pero falla en el hosting, hace falta un servidor en España
-(VPS en Madrid) que descargue el JSON cada 30 min y lo sirva; apunta `FUEL_API_URL` a él.
+Resultado: **desde España da 200**; desde servidores de fuera, no. Por eso se usa un relay:
+
+### Relay en España (`relay/`)
+
+Un VPS pequeño **alojado en España** descarga los precios cada 15 min y los sirve por HTTPS.
+La web (en Vercel) los lee de ahí con `FUEL_API_URL`.
+
+1. Contrata un VPS Ubuntu con centro de datos en España (Madrid o Barcelona).
+2. Antes de nada, comprueba en él que la API responde:
+   `curl -s -o /dev/null -w "%{http_code}\n" https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/`
+3. Copia la carpeta `relay/` al VPS y ejecuta `sudo bash setup.sh`.
+   Instala Caddy (HTTPS automático), el script de descarga y un cron cada 15 min.
+4. Al terminar te muestra la línea para Vercel, del tipo
+   `FUEL_API_URL=https://1-2-3-4.sslip.io/estaciones.json`.
+
+El script solo sustituye el fichero si la descarga es válida (más de 5000 gasolineras), así que
+si el Ministerio falla un rato la web sigue mostrando los últimos precios buenos.
+Log: `/var/log/precios.log`.
 
 ## Publicar (Vercel, gratis para empezar)
 

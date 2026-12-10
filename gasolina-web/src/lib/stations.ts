@@ -132,7 +132,10 @@ function normalize(raw: RawResponse, sample: boolean): Dataset {
 async function downloadFrom(url: string): Promise<RawResponse> {
   const res = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (comparador-carburantes)" },
-    cache: "no-store",
+    // No usar cache: "no-store": convertiría las páginas ISR en dinámicas y rompería el render.
+    // El JSON (~10 MB) supera el límite de caché de Next (2 MB), así que realmente
+    // se cachea en memoria con `current` (ver getDataset).
+    next: { revalidate: 1800 },
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`${url} respondió ${res.status}`);
