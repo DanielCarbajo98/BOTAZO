@@ -211,3 +211,16 @@ footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 4
   .stepper { gap: 3px; }
   .stepper button { width: 28px; height: 28px; font-size: 18px; }
 }
+
+/* Precio automático y tramos */
+.auto-box.warn { background: #fff6e8; color: #8a5300; }
+.quote-price { font-size: 40px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); margin: 6px 0 0; line-height: 1.1; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
+.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 8px 4px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+.chip b { display: block; font-size: 17px; color: var(--ink); }
+.chip.on { border-color: var(--brand); box-shadow: 0 0 0 3px rgb(225 48 108 / .15); }
+table.prices { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.prices th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; }
+table.prices td { padding: 10px; border-top: 1px solid var(--line); }
+table.prices td:last-child, table.prices th:last-child { text-align: right; }
+.paybar .price { min-width: 2.2em; text-align: center; }

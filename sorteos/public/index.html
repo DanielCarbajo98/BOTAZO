@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sorteo de Instagram por 1€ — Elige ganador al azar | Sorteazo</title>
-<meta name="description" content="Haz tu sorteo de Instagram en 1 minuto por solo 1€. Pega el enlace de la publicación, elige las condiciones (menciones, hashtag) y obtén un ganador al azar con certificado verificable.">
+<title>Sorteo de Instagram desde 1,49€ — Elige ganador al azar | Sorteazo</title>
+<meta name="description" content="Haz tu sorteo de Instagram en 1 minuto desde solo 1,49€. Pega el enlace de la publicación, elige las condiciones (menciones, hashtag) y obtén un ganador al azar con certificado verificable.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sorteo de Instagram por 1€ — Sorteazo">
-<meta property="og:description" content="Elige el ganador de tu sorteo de Instagram al azar, con certificado. Solo 1€, sin registro.">
+<meta property="og:title" content="Sorteo de Instagram desde 1,49€ — Sorteazo">
+<meta property="og:description" content="Elige el ganador de tu sorteo de Instagram al azar, con certificado. Desde 1,49€, sin registro.">
 <meta name="theme-color" content="#fbf7f4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="stylesheet" href="/styles.css">
@@ -27,9 +27,9 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "¿Cómo hacer un sorteo en Instagram?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Pega el enlace de tu publicación en Sorteazo, marca las condiciones (número de menciones, hashtag obligatorio, ganadores y suplentes), paga 1€ y obtendrás el ganador al azar con un certificado para compartir." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Pega el enlace de tu publicación en Sorteazo, marca las condiciones (número de menciones, hashtag obligatorio, ganadores y suplentes), paga (desde 1,49€) y obtendrás el ganador al azar con un certificado para compartir." } },
         { "@type": "Question", "name": "¿Cuánto cuesta?",
-          "acceptedAnswer": { "@type": "Answer", "text": "1€ por sorteo, sin suscripciones ni registro." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Desde 1,49€ por sorteo, sin suscripciones ni registro. Pegando los comentarios cuesta siempre 1,49€; en modo automático el precio depende del número de comentarios." } },
         { "@type": "Question", "name": "¿Es un sorteo justo?",
           "acceptedAnswer": { "@type": "Answer", "text": "Sí. El ganador se elige con un generador criptográfico y publicamos la semilla y la huella de la lista de participantes para que cualquiera pueda comprobar el resultado." } }
       ]
@@ -46,7 +46,7 @@
   </nav>
 
   <header class="hero">
-    <span class="pill"><i></i> 1€ por sorteo · sin registro</span>
+    <span class="pill"><i></i> <span id="fromPrice">Desde 1,49€</span> · sin registro</span>
     <h1>Elige el ganador de tu<br><span class="grad-text">sorteo de Instagram</span></h1>
     <p>Pega el enlace, marca las condiciones y obtén un ganador al azar en menos de un minuto.</p>
     <div class="ticks"><span>100% aleatorio</span><span>Certificado</span><span>Pago seguro</span></div>
@@ -102,10 +102,11 @@
       <div class="step-head"><span class="num">3</span><div><h2>Comentarios</h2><p>Los participantes del sorteo</p></div></div>
       <div class="tabs" id="tabs" hidden>
         <button type="button" data-src="auto" class="on">⚡ Automático</button>
-        <button type="button" data-src="manual">✍️ Pegar a mano</button>
+        <button type="button" data-src="manual" id="tabManual">✍️ Pegar a mano</button>
       </div>
-      <div id="autoBox" class="auto-box" hidden>
-        <span>⚡</span>Leeremos todos los comentarios por ti.<br><small class="hint">La publicación debe ser pública.</small><br><small class="hint" id="autoMax"></small>
+      <div id="autoBox" hidden>
+        <div id="autoInfo" class="auto-box"></div>
+        <p class="hint center" style="margin:8px 0 0">La publicación debe ser pública.</p>
       </div>
       <div id="manualBox">
         <div class="row-between">
@@ -128,7 +129,7 @@
     <div class="paybar">
       <div class="paybar-in">
         <div class="sum"><b id="sumTitle">① Pega el enlace</b><span id="sumSub">y elige ganador al momento</span></div>
-        <button class="btn" id="pay" type="submit"><span id="payLabel">Sortear</span> <span class="price">1€</span></button>
+        <button class="btn" id="pay" type="submit"><span id="payLabel">Sortear</span> <span class="price" id="payPrice">1,49€</span></button>
       </div>
       <p class="msg" id="msg" role="alert"></p>
     </div>
@@ -143,13 +144,22 @@
     </div>
   </section>
 
+  <section class="info" id="precios">
+    <h2>Precios claros</h2>
+    <div class="card" style="padding:8px 6px">
+      <table class="prices"><thead><tr><th>Modo</th><th>Comentarios</th><th>Precio</th></tr></thead><tbody id="priceRows"></tbody></table>
+    </div>
+    <p class="hint center">Pago único, sin suscripciones. Ves el precio exacto antes de pagar.</p>
+  </section>
+
   <section class="info faq">
     <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Cómo hacer un sorteo en Instagram?</summary><p>Publica tu sorteo, espera a que la gente comente y pega aquí el enlace. Marca las condiciones, paga 1€ y listo: el ganador aparece al momento.</p></details>
+    <details><summary>¿Cómo hacer un sorteo en Instagram?</summary><p>Publica tu sorteo, espera a que la gente comente y pega aquí el enlace. Marca las condiciones, paga y listo: el ganador aparece al momento.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Pegando los comentarios, siempre 1,49€. En modo automático, desde 1,49€ según cuántos comentarios tenga la publicación; verás el precio exacto antes de pagar.</p></details>
     <details><summary>¿Es justo y aleatorio?</summary><p>Sí. Usamos un generador criptográfico y te damos un certificado con la semilla y la huella de la lista de participantes para que cualquiera pueda comprobarlo.</p></details>
     <details><summary>¿Puedo exigir que mencionen a amigos?</summary><p>Sí. Indica cuántas menciones distintas (@) debe tener cada comentario y solo esos participarán.</p></details>
     <details><summary>¿Comprobáis si siguen la cuenta o dieron like?</summary><p>Instagram no permite comprobarlo de forma fiable desde fuera. Revísalo con el ganador; si no cumple, pasa al primer suplente.</p></details>
-    <details><summary>¿Tengo que registrarme?</summary><p>No. Pagas 1€ con tarjeta, Apple Pay o Google Pay y recibes el enlace del resultado.</p></details>
+    <details><summary>¿Tengo que registrarme?</summary><p>No. Pagas con tarjeta, Apple Pay o Google Pay y recibes el enlace del resultado.</p></details>
   </section>
 
   <footer>© Sorteazo · No afiliado a Instagram ni a Meta.</footer>

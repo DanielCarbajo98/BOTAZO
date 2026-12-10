@@ -15,6 +15,13 @@
   let source = 'manual';
   let valid = 0;
   let previewTimer;
+  let cfg = { autoFetch: false, manualPrice: 1, tiers: [] };
+  // Presupuesto del modo automático: { state: idle|loading|ok|error|tooMany, url, count, price }
+  let quote = { state: 'idle' };
+  let chosenTier = null;
+  let quoteTimer;
+  const eur = (n) => (Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')) + '€';
+  const num = (n) => Number(n).toLocaleString('es-ES', { useGrouping: 'always' });
 
   const conditions = () => ({
     winners: $('winners').value,
@@ -42,6 +49,7 @@
       st.hidden = false;
     }
     $('card1').classList.toggle('done', Boolean(m));
+    if (source === 'auto') { clearTimeout(quoteTimer); quoteTimer = setTimeout(getQuote, 400); }
     refresh();
     return Boolean(m);
   }
@@ -78,7 +86,66 @@
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.src === src));
     $('autoBox').hidden = src !== 'auto';
     $('manualBox').hidden = src !== 'manual';
+    if (src === 'auto') getQuote();
     refresh();
+  }
+
+  // ---------- Precio del modo automático ----------
+  async function getQuote() {
+    const url = $('postUrl').value.trim();
+    if (!URL_RE.test(url)) { quote = { state: 'idle' }; renderAuto(); return; }
+    if (quote.url === url && quote.state !== 'error') { renderAuto(); return; }
+    quote = { state: 'loading', url };
+    renderAuto();
+    try {
+      const r = await fetch('/api/quote', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ postUrl: url }),
+      });
+      const q = await r.json();
+      if ($('postUrl').value.trim() !== url) return; // el enlace cambió mientras tanto
+      if (!r.ok) quote = { state: 'error', url, error: q.error };
+      else quote = { state: q.tooMany ? 'tooMany' : 'ok', url, count: q.count, price: q.price };
+    } catch {
+      quote = { state: 'error', url };
+    }
+    renderAuto();
+  }
+
+  function renderAuto() {
+    const box = $('autoInfo');
+    const q = quote;
+    if (q.state === 'idle') {
+      box.className = 'auto-box';
+      box.innerHTML = '<span>⚡</span>Pega el enlace en el paso 1 y te decimos el precio al momento.';
+    } else if (q.state === 'loading') {
+      box.className = 'auto-box';
+      box.innerHTML = '<div class="spinner" style="width:30px;height:30px;border-width:4px;margin:4px auto 10px"></div>Contando comentarios…';
+    } else if (q.state === 'ok') {
+      box.className = 'auto-box';
+      box.innerHTML = `<span>💬</span><b>${num(q.count)} comentarios</b> · lo leemos todo por ti<div class="quote-price">${eur(q.price)}</div><small class="hint">Precio según el tamaño de la publicación</small>`;
+    } else if (q.state === 'tooMany') {
+      box.className = 'auto-box warn';
+      box.innerHTML = `<span>😮</span>Tiene <b>${num(q.count)} comentarios</b>: demasiados para el modo automático.<br><button type="button" class="btn light" data-go-manual style="margin-top:10px">✍️ Pegar a mano por ${eur(cfg.manualPrice)}</button>`;
+    } else {
+      box.className = 'auto-box warn';
+      const chips = cfg.tiers.map((t) => `<button type="button" class="chip${chosenTier === t.price ? ' on' : ''}" data-tier="${t.price}">hasta ${num(t.maxComments)}<b>${eur(t.price)}</b></button>`).join('');
+      box.innerHTML = `${q.error ? esc(q.error) : 'No hemos podido contar los comentarios.'}<br><small>¿Cuántos tiene tu publicación, más o menos?</small><div class="chips">${chips}</div>`;
+    }
+    refresh();
+  }
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  $('autoBox').addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-tier]');
+    if (chip) { chosenTier = Number(chip.dataset.tier); renderAuto(); }
+    if (e.target.closest('[data-go-manual]')) setSource('manual');
+  });
+
+  function currentPrice() {
+    if (source === 'manual') return cfg.manualPrice;
+    if (quote.state === 'ok') return quote.price;
+    if (quote.state === 'error' && chosenTier) return chosenTier;
+    return null;
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSource(b.dataset.src); });
   $('sample').addEventListener('click', () => {
@@ -111,7 +178,10 @@
   function refresh() {
     const c = conditions();
     const urlOk = URL_RE.test($('postUrl').value.trim());
-    const commentsOk = source === 'auto' || valid > 0;
+    const autoOk = quote.state === 'ok' || (quote.state === 'error' && Boolean(chosenTier));
+    const commentsOk = source === 'auto' ? autoOk : valid > 0;
+    const price = currentPrice();
+    $('payPrice').textContent = price ? eur(price) : (source === 'auto' ? 'desde ' + eur(cfg.manualPrice) : eur(cfg.manualPrice));
     $('card2').classList.add('done');
     $('card3').classList.toggle('done', commentsOk);
 
@@ -119,8 +189,12 @@
     if (+c.alternates) bits.push(plural(+c.alternates, 'suplente', 'suplentes'));
     if (+c.minMentions) bits.push(plural(+c.minMentions, 'mención', 'menciones'));
     if (!urlOk) { $('sumTitle').textContent = '① Pega el enlace'; }
-    else if (!commentsOk) { $('sumTitle').textContent = '③ Añade comentarios'; }
-    else { $('sumTitle').textContent = source === 'auto' ? '¡Todo listo!' : `✓ ${plural(valid, 'participante', 'participantes')}`; }
+    else if (!commentsOk) {
+      $('sumTitle').textContent = source === 'manual' ? '③ Añade comentarios'
+        : quote.state === 'loading' ? 'Calculando precio…'
+        : quote.state === 'tooMany' ? 'Usa «Pegar a mano»' : '③ Elige un tramo';
+    }
+    else { $('sumTitle').textContent = source === 'auto' ? `✓ ${num(quote.count ?? 0) === '0' && chosenTier ? 'Listo' : num(quote.count) + ' comentarios'}` : `✓ ${plural(valid, 'participante', 'participantes')}`; }
     $('sumSub').textContent = bits.join(' · ');
   }
 
@@ -132,14 +206,31 @@
     previewTimer = setTimeout(preview, 300);
   });
 
-  fetch('/api/config').then((r) => r.json()).then((cfg) => {
+  fetch('/api/config').then((r) => r.json()).then((c) => {
+    cfg = c;
+    $('fromPrice').textContent = 'Desde ' + eur(cfg.manualPrice);
+    renderPricing();
     if (cfg.autoFetch) {
       $('tabs').hidden = false;
-      $('autoMax').textContent = `Hasta ${cfg.maxComments.toLocaleString('es-ES')} comentarios. Si tienes más, usa «Pegar a mano».`;
+      $('tabManual').innerHTML = `✍️ A mano · ${eur(cfg.manualPrice)}`;
       setSource('auto');
     }
     if (cfg.demoPayments) console.info('Sorteazo: pagos en modo PRUEBA (sin Stripe).');
+    refresh();
   }).catch(() => {});
+
+  // Tabla de precios
+  function renderPricing() {
+    const rows = [`<tr><td>✍️ Pegando los comentarios</td><td>Sin límite</td><td><b>${eur(cfg.manualPrice)}</b></td></tr>`];
+    if (cfg.autoFetch) {
+      let prev = 0;
+      for (const t of cfg.tiers) {
+        rows.push(`<tr><td>⚡ Automático</td><td>${prev ? `${num(prev + 1)} – ` : 'hasta '}${num(t.maxComments)}</td><td><b>${eur(t.price)}</b></td></tr>`);
+        prev = t.maxComments;
+      }
+    }
+    $('priceRows').innerHTML = rows.join('');
+  }
 
   if (new URLSearchParams(location.search).has('cancelado')) msg.textContent = 'Pago cancelado. Puedes intentarlo otra vez.';
 
@@ -150,6 +241,13 @@
       msg.textContent = 'Primero pega el enlace de tu publicación.';
       $('card1').scrollIntoView({ behavior: 'smooth', block: 'center' });
       $('postUrl').focus({ preventScroll: true });
+      return;
+    }
+    if (source === 'auto' && !currentPrice()) {
+      msg.textContent = quote.state === 'loading' ? 'Estamos calculando el precio, un segundo…'
+        : quote.state === 'tooMany' ? 'Demasiados comentarios para el modo automático: usa «Pegar a mano».'
+        : 'Elige cuántos comentarios tiene tu publicación.';
+      $('card3').scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (source === 'manual' && !valid) {
@@ -167,6 +265,7 @@
         body: JSON.stringify({
           postUrl: $('postUrl').value.trim(), source, title: $('title').value,
           comments: source === 'manual' ? $('comments').value : '',
+          tierPrice: source === 'auto' ? chosenTier : undefined,
           conditions: conditions(),
         }),
       });

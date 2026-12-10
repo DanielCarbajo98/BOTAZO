@@ -24,6 +24,11 @@ function openDb(file) {
       drawn_at         TEXT
     );
   `);
+  // Migraciones: columnas añadidas con los precios por tramos
+  const cols = db.prepare('PRAGMA table_info(giveaways)').all().map((c) => c.name);
+  for (const [name, type] of [['price_cents', 'INTEGER'], ['comment_limit', 'INTEGER'], ['apify_budget', 'REAL']]) {
+    if (!cols.includes(name)) db.exec(`ALTER TABLE giveaways ADD COLUMN ${name} ${type}`);
+  }
 
   const row = (r) => r && {
     ...r,
@@ -35,10 +40,12 @@ function openDb(file) {
   return {
     create(g) {
       db.prepare(`INSERT INTO giveaways
-        (id, created_at, title, post_url, shortcode, source, conditions, comments, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment')`).run(
+        (id, created_at, title, post_url, shortcode, source, conditions, comments, status,
+         price_cents, comment_limit, apify_budget)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?, ?)`).run(
         g.id, new Date().toISOString(), g.title || null, g.postUrl, g.shortcode, g.source,
-        JSON.stringify(g.conditions), g.comments ? JSON.stringify(g.comments) : null
+        JSON.stringify(g.conditions), g.comments ? JSON.stringify(g.comments) : null,
+        g.priceCents, g.commentLimit ?? null, g.apifyBudget ?? null
       );
     },
     get(id) {
