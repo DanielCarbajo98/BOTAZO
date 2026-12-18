@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cierzo · aparca en Zaragoza</title>
+<meta name="claude:search" content="Prototipo de app móvil para pagar la zona azul y naranja de Zaragoza. Muestra un mapa esquemático con zonas, una tarjeta para elegir tiempo y pagar, un tique activo con cuenta atrás, anulación de denuncias, parkings y cuenta. Parecido a EasyPark, PayByPhone o Telpark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f6,#0b0f1a);--card:light-dark(#fff,#151b2b);--ink:light-dark(#0d1220,#eef1f8);--mute:light-dark(#5b6478,#9aa3b8);
+--line:light-dark(#e2e6ee,#252d40);--blue:#1546e8;--blueSoft:light-dark(#e6ecff,#1b2756);--orange:#ff7a1a;--orangeSoft:light-dark(#fff0e5,#3a2411);
+--ok:#0f9d58;--warn:#d93025;--map:light-dark(#e9edf2,#121826);--block:light-dark(#fff,#1a2132);--river:light-dark(#9cc6f0,#1f3b66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.stage{display:grid;grid-template-columns:minmax(0,420px) minmax(0,520px);gap:48px;justify-content:center;align-items:center;padding:32px 16px;min-height:100vh}
+.pitch h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+.pitch h1 b{color:var(--blue)}
+.pitch p{color:var(--mute);max-width:46ch}
+.pitch ol{padding-left:20px;color:var(--mute)}.pitch li{margin:4px 0}.pitch li b{color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.phone{width:min(400px,100%);height:min(820px,calc(100vh - 32px));min-height:640px;margin:auto;border-radius:44px;background:var(--card);box-shadow:0 30px 80px -20px rgba(10,20,60,.35),0 0 0 10px light-dark(#111,#000);overflow:hidden;display:flex;flex-direction:column;position:relative}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);padding:0;gap:0}.pitch{padding:24px 16px;order:2}.phone{border-radius:0;box-shadow:none;height:100vh;height:100dvh;width:100%}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+.brand{display:flex;gap:8px;align-items:center;font-family:"Inter Tight";font-weight:800;font-size:20px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:17px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--bg);font-weight:600;font-size:14px;min-height:36px}
+.plate{font-family:"Inter Tight";letter-spacing:.04em;border:2px solid var(--ink);border-left:8px solid var(--blue);border-radius:6px;padding:1px 6px;font-size:13px}
+main{flex:1;overflow:auto;position:relative}
+.view{display:none;min-height:100%}.view.on{display:flex;flex-direction:column}
+.map{position:relative;flex:1;min-height:170px;background:var(--map)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{cursor:pointer;transition:opacity .2s}.zone:hover{opacity:.85}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:8px 18px 14px;box-shadow:0 -8px 30px rgba(0,0,0,.08)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.zrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.zname{font-size:22px;font-weight:800}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:600}
+.t-blue{background:var(--blueSoft);color:var(--blue)}.t-orange{background:var(--orangeSoft);color:#c25000}
+.t-free{background:light-dark(#e3f6ea,#123322);color:var(--ok)}
+.status{margin:8px 0;padding:10px 12px;border-radius:14px;font-size:14px;background:var(--bg)}
+.status b{display:block;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));background:var(--bg);border-radius:14px;padding:4px;margin:8px 0}
+.seg button{padding:10px;border-radius:11px;font-weight:600;font-size:14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.picker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.round{width:52px;height:52px;border-radius:50%;background:var(--bg);font-size:26px;font-weight:600;flex:none}
+.round:disabled{opacity:.35}
+.dur{text-align:center}.dur strong{font-family:"Inter Tight";font-size:40px;font-weight:800;display:block;line-height:1}
+.dur span{font-size:14px;color:var(--mute)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.quick button{padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:14px;min-height:40px}
+.quick button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pay{width:100%;min-height:58px;border-radius:18px;background:var(--blue);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.pay.alt{background:var(--ink);color:var(--card)}
+.pay.ghost{background:var(--bg);color:var(--ink)}
+.pay.orange{background:var(--orange)}
+.pay:disabled{opacity:.4}
+.methods{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.methods button{font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);min-height:36px}
+.methods button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+.pad{padding:18px}
+.ticket{margin:14px 18px;padding:20px;border-radius:24px;background:var(--blue);color:#fff;text-align:center}
+.ticket.orange{background:var(--orange)}
+.ring{width:200px;height:200px;margin:8px auto;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center}
+.ring span{font-size:13px;max-width:130px;margin:4px auto 0;line-height:1.3}
+.ring strong{font-family:"Inter Tight";font-size:44px;font-weight:800;line-height:1}
+.ticket .row{display:flex;justify-content:space-between;font-size:14px;opacity:.9;margin-top:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px}
+.acts .pay{margin:0;font-size:16px;min-height:52px}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+.item .ic{width:44px;height:44px;border-radius:12px;background:var(--blueSoft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-family:"Inter Tight";flex:none}
+.item .grow{flex:1}.item .grow b{display:block}
+.item .price{font-family:"Inter Tight";font-weight:800;font-size:18px;text-align:right}
+.bar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.result{margin-top:14px;padding:16px;border-radius:18px;background:var(--bg)}
+.result strong{font-family:"Inter Tight";font-size:36px;font-weight:800;display:block}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card);padding:6px 6px 10px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);padding:6px 0;min-height:52px;border-radius:12px}
+.tabs button[aria-selected=true]{color:var(--blue)}
+.tabs svg{width:24px;height:24px}
+.toast{position:absolute;left:14px;right:14px;top:12px;visibility:hidden;background:var(--ink);color:var(--card);border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;transform:translateY(-150%);transition:transform .35s,visibility .35s;z-index:5;font-size:14px}
+.toast.on{transform:none;visibility:visible}
+.toast button{background:var(--orange);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;white-space:nowrap}
+.modal{position:absolute;inset:0;background:rgba(5,10,25,.5);display:none;align-items:flex-end;z-index:6}
+.modal.on{display:flex}
+.modal>div{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:22px 18px}
+.check{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:34px;margin:0 auto 10px}
+h2{font-size:26px;font-weight:800;margin-bottom:6px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw input{width:auto;transform:scale(1.4)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <section class="pitch">
+    <p class="small">Prototipo navegable · Zaragoza, zona azul y naranja</p>
+    <h1>Aparcar en Zaragoza en <b>dos toques</b>.</h1>
+    <p>Cierzo junta lo mejor de EasyPark, PayByPhone, Telpark y Google Maps: detecta tu zona, conoce el horario y los festivos de Zaragoza, cobra solo lo que usas y te deja anular la denuncia desde el móvil.</p>
+    <ol>
+      <li><b>Toca una zona del mapa</b> (azul o naranja).</li>
+      <li><b>Elige tiempo o "pago por uso"</b> y paga.</li>
+      <li><b>Prueba el tique activo:</b> ampliar, aviso y parar.</li>
+      <li><b>Pestaña Multas:</b> calcula la anulación.</li>
+    </ol>
+    <p class="small">Tarifas, horario y anulaciones según Z+M (dic. 2026). Mapa, calles y parkings son de ejemplo; no se cobra nada.</p>
+  </section>
+
+  <div class="phone" id="phone">
+    <div class="top">
+      <div class="brand"><span class="logo">C</span>Cierzo</div>
+      <button class="chip" id="carBtn" aria-label="Cambiar vehículo"><span class="plate" id="plate">1234 KLM</span>▾</button>
+    </div>
+    <div class="toast" id="toast" role="status"><span id="toastTxt"></span><button id="toastBtn">+15 min</button></div>
+
+    <main>
+      <!-- APARCAR -->
+      <section class="view on" id="v-park">
+        <div class="map" id="map">
+          <svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-label="Mapa esquemático del centro de Zaragoza">
+            <rect width="400" height="360" style="fill:var(--map)"/>
+            <path d="M-10 40 C 80 70, 140 20, 220 45 S 340 80, 410 50 L410 90 C 340 115, 290 80, 220 85 S 90 105, -10 80Z" style="fill:var(--river)"/>
+            <text x="300" y="72" font-size="11" fill="#3d6ea8" font-style="italic">Ebro</text>
+            <g style="fill:var(--block)" id="blocks"></g>
+            <g id="zones"></g>
+            <g style="stroke:light-dark(#fff,#2a3350)" stroke-width="7" fill="none" stroke-linecap="round">
+              <path d="M200 110 L 210 350"/><path d="M60 170 L 380 150"/><path d="M20 260 L 390 250"/>
+            </g>
+            <g font-size="10" fill="var(--mute)" font-weight="600">
+              <text x="214" y="300" transform="rotate(87 214 300)">Paseo Independencia</text>
+              <text x="70" y="164" transform="rotate(-3 70 164)">Coso</text>
+              <text x="40" y="254">Paseo Pamplona</text>
+            </g>
+            <g transform="translate(150 98)"><rect x="-26" y="-9" width="52" height="18" rx="9" fill="var(--card)"/><text text-anchor="middle" y="4" font-size="10" font-weight="700" fill="var(--ink)">El Pilar</text></g>
+            <g id="pins"></g>
+            <g id="me" transform="translate(222 205)"><circle r="16" fill="#1546e8" opacity=".18"/><circle r="7" fill="#1546e8" stroke="#fff" stroke-width="3"/></g>
+          </svg>
+        </div>
+        <div class="sheet" id="sheet"></div>
+      </section>
+
+      <!-- TIQUE ACTIVO -->
+      <section class="view" id="v-ticket"></section>
+
+      <!-- MULTAS -->
+      <section class="view pad" id="v-fines">
+        <h2>Anular denuncia</h2>
+        <p class="small">Si te han dejado un boletín en zona regulada, puedes anularlo hoy pagando una cantidad reducida.</p>
+        <label for="fNum">Número de boletín</label>
+        <input id="fNum" inputmode="numeric" placeholder="Ej. 2026 0458 7731">
+        <label for="fType">Motivo que pone el boletín</label>
+        <select id="fType">
+          <option value="excess">Exceso de tiempo</option>
+          <option value="none">Sin tique</option>
+          <option value="resident">Residente con tique del día anterior</option>
+        </select>
+        <label for="fTime">Hora de la denuncia</label>
+        <input id="fTime" type="time">
+        <div class="result" id="fRes"></div>
+        <button class="pay orange" id="fPay">Anular denuncia</button>
+        <p class="small">Plazo: hasta 24 h del mismo día. Importes oficiales Z+M.</p>
+      </section>
+
+      <!-- PARKINGS -->
+      <section class="view pad" id="v-garages">
+        <h2>Parkings cerca</h2>
+        <p class="small">Precio total para <b id="gDur">2 h</b>, plazas libres y reserva con precio cerrado. Datos de ejemplo.</p>
+        <div class="list" id="gList"></div>
+      </section>
+
+      <!-- CUENTA -->
+      <section class="view pad" id="v-account">
+        <h2>Tu cuenta</h2>
+        <label>Vehículos</label>
+        <div class="list" id="cars"></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><input id="newPlate" placeholder="Nueva matrícula" maxlength="10"><button class="pay ghost" style="width:auto;margin:0;padding:0 18px" id="addCar">Añadir</button></div>
+        <label>Avisos</label>
+        <div class="sw"><span>Avisarme 10 min antes del final</span><input type="checkbox" id="optWarn" checked></div>
+        <div class="sw"><span>Proponer aparcar al desconectar el Bluetooth del coche</span><input type="checkbox" id="optBt" checked></div>
+        <div class="sw"><span>Soy residente (distintivo zona naranja)</span><input type="checkbox" id="optRes"></div>
+        <label>Historial</label>
+        <div class="list" id="hist"></div>
+      </section>
+    </main>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="park" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 17V7h3a3 3 0 0 1 0 6h-3"/></svg>Aparcar</button>
+      <button role="tab" data-v="fines" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Multas</button>
+      <button role="tab" data-v="garages" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10 12 4l9 6v10H3z"/><path d="M7 20v-6h10v6"/></svg>Parkings</button>
+      <button role="tab" data-v="account" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Cuenta</button>
+    </nav>
+
+    <div class="modal" id="modal"><div id="modalBody"></div></div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Reglas oficiales de Zaragoza (Z+M, dic. 2026) ---------- */
+const TARIFF = {
+  blue:   {name:'Zona azul', code:'ESRO', max:120, pts:[[25,.25],[60,.70],[120,1.45]]},
+  orange: {name:'Zona naranja', code:'ESRE', max:60, pts:[[25,.25],[45,.75],[60,1.15]], resident:[[1,.70],[5,2.5],[20,10]]}
+};
+const WINDOWS = [[9*60,14*60],[17*60,20*60]];
+// Festivos nacionales, autonómicos y locales de Zaragoza (mes-día)
+const HOLIDAYS = ['01-01','01-06','01-29','03-05','04-23','05-01','08-15','10-12','11-01','12-06','12-08','12-25'];
+const FINES = {resident:[[30,3.5]], excess:[[30,3.5],[1440,8]], none:[[1440,20]]};
+
+const pad = n => String(n).padStart(2,'0');
+const isHoliday = d => HOLIDAYS.includes(pad(d.getMonth()+1)+'-'+pad(d.getDate()));
+const isRegDay = d => d.getDay()>0 && d.getDay()<6 && !isHoliday(d);
+const hm = d => pad(d.getHours())+':'+pad(d.getMinutes());
+const eur = v => v.toFixed(2).replace('.',',')+' €';
+const fmtDur = m => m>=60 ? Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'') : m+' min';
+const dayName = d => ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()];
+
+function price(zone, min){
+  const p = TARIFF[zone].pts;
+  if (min <= p[0][0]) return p[0][1];
+  for (let i=1;i<p.length;i++){
+    const [m0,v0]=p[i-1],[m1,v1]=p[i];
+    if (min<=m1) return Math.round((v0+(v1-v0)*(min-m0)/(m1-m0))*20)/20;
+  }
+  return p[p.length-1][1];
+}
+// Recorre las franjas reguladas: el tique se "congela" de 14 a 17, por la noche y en festivos
+function nextWindows(from, days=10){
+  const out=[];
+  for(let i=0;i<days;i++){
+    const d=new Date(from.getFullYear(),from.getMonth(),from.getDate()+i);
+    if(!isRegDay(d)) continue;
+    for(const [a,b] of WINDOWS){
+      const s=new Date(d.getTime()+a*6e4), e=new Date(d.getTime()+b*6e4);
+      if(e>from) out.push([s<from?from:s,e]);
+    }
+  }
+  return out;
+}
+function endTime(start, min){
+  let rem=min, first=null, gap=false;
+  for(const [s,e] of nextWindows(start)){
+    const avail=(e-s)/6e4; first=first||s;
+    if(rem<=avail) return {end:new Date(s.getTime()+rem*6e4), first, gap};
+    gap=true;
+    rem-=avail;
+  }
+  return {end:start, first:start, gap:false};
+}
+function regStatus(now){
+  const w=nextWindows(now)[0];
+  if(!w) return {reg:false,txt:'Sin regulación próxima'};
+  if(w[0]<=now) return {reg:true, until:w[1], txt:'Regulado ahora · hasta las '+hm(w[1])};
+  const same=w[0].toDateString()===now.toDateString();
+  return {reg:false, from:w[0], txt:'Gratis ahora · se paga desde '+(same?'las ':'el '+dayName(w[0])+' a las ')+hm(w[0])};
+}
+
+/* ---------- Datos de ejemplo ---------- */
+const STREETS = [
+  {id:'z1',zone:'blue',street:'Calle Coso',d:'M60 120 L190 112 L195 175 L58 182Z'},
+  {id:'z2',zone:'blue',street:'Plaza de España',d:'M215 112 L330 108 L335 165 L218 172Z'},
+  {id:'z3',zone:'blue',street:'Paseo Pamplona',d:'M40 200 L195 192 L198 245 L36 252Z'},
+  {id:'z4',zone:'orange',street:'Calle San Miguel',d:'M218 190 L360 182 L365 240 L220 245Z'},
+  {id:'z5',zone:'orange',street:'Calle Delicias',d:'M30 270 L196 262 L200 340 L24 345Z'},
+  {id:'z6',zone:'blue',street:'Gran Vía',d:'M220 262 L380 255 L385 330 L224 338Z'}
+];
+const GARAGES = [
+  {n:'Parking Plaza del Pilar',dist:350,h:2.95,cap:900,free:212,x:100,y:100},
+  {n:'Parking Independencia',dist:180,h:2.70,cap:650,free:48,x:205,y:240},
+  {n:'Parking Plaza de Salamero',dist:420,h:2.40,cap:500,free:131,x:30,y:150},
+  {n:'Parking Gran Vía',dist:610,h:2.10,cap:420,free:9,x:300,y:300}
+];
+
+/* ---------- Estado ---------- */
+let S={zone:'z1',min:60,mode:'time',method:'Apple Pay',car:0,cars:['1234 KLM','5678 HJP'],session:null,hist:[],warned:false};
+try{const s=JSON.parse(localStorage.getItem('cierzo')||'null');if(s)S={...S,...s};if(S.session)S.session.start=new Date(S.session.start),S.session.end=S.session.end&&new Date(S.session.end)}catch(e){}
+const save=()=>{try{localStorage.setItem('cierzo',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let skew=0; const now=()=>new Date(Date.now()+skew);
+
+/* ---------- Mapa ---------- */
+const blocks=[];for(let x=0;x<400;x+=46)for(let y=105;y<360;y+=40)blocks.push(`<rect x="${x+4}" y="${y+4}" width="38" height="32" rx="4"/>`);
+$('blocks').innerHTML=blocks.join('');
+function drawZones(){
+  $('zones').innerHTML=STREETS.map(z=>{
+    const c=z.zone==='blue'?'#1546e8':'#ff7a1a', sel=S.zone===z.id;
+    return `<path class="zone" data-z="${z.id}" d="${z.d}" fill="${c}" fill-opacity="${sel?.42:.2}" stroke="${c}" stroke-width="${sel?3:1.5}" tabindex="0" role="button" aria-label="${TARIFF[z.zone].name}, ${z.street}"/>`
+  }).join('');
+  const car=S.session?STREETS.find(z=>z.id===S.session.zone):null;
+  $('pins').innerHTML=(car?`<g transform="translate(${centroid(car.d)})"><circle r="15" fill="var(--ink)"/><text text-anchor="middle" y="5" font-size="14" fill="var(--card)" font-weight="800">P</text></g>`:'')
+    +GARAGES.map(g=>`<g transform="translate(${g.x} ${g.y})"><rect x="-11" y="-11" width="22" height="22" rx="6" fill="#0d1220"/><text text-anchor="middle" y="4" font-size="12" fill="#fff" font-weight="800">P</text></g>`).join('');
+}
+function centroid(d){const n=d.match(/[\d.]+/g).map(Number);let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1]}return (x/(n.length/2))+' '+(y/(n.length/2))}
+$('zones').addEventListener('click',e=>{const z=e.target.dataset.z;if(z)pickZone(z)});
+$('zones').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.z)pickZone(e.target.dataset.z)});
+function pickZone(z){S.zone=z;const t=TARIFF[zoneOf().zone];S.min=Math.min(S.min,t.max);$('me').setAttribute('transform','translate('+centroid(zoneOf().d)+')');save();render()}
+const zoneOf=()=>STREETS.find(z=>z.id===S.zone);
+
+/* ---------- Tarjeta de aparcar ---------- */
+function renderSheet(){
+  const z=zoneOf(), t=TARIFF[z.zone], n=now(), st=regStatus(n);
+  const resident=$('optRes').checked&&z.zone==='orange';
+  const {end,first,gap}=endTime(n,S.min);
+  const cost=resident?t.resident[0][1]:price(z.zone,S.min);
+  const quick=(resident?[]:z.zone==='blue'?[25,60,120]:[25,45,60]);
+  const later=first-n>6e4, nextDay=end.toDateString()!==n.toDateString();
+  $('sheet').innerHTML=`<div class="grab"></div>
+  <div class="zrow"><div><span class="tag ${z.zone==='blue'?'t-blue':'t-orange'}">${t.name} · ${t.code}</span><div class="zname">${z.street}</div></div>
+  <span class="tag ${st.reg?'t-blue':'t-free'}">${st.reg?'De pago':'Gratis'}</span></div>
+  <div class="status"><b>${st.txt}</b>${st.reg?'Máximo '+fmtDur(t.max)+' seguidos en esta zona.':'No pagues todavía: te avisamos o lo dejamos programado.'}</div>
+  ${resident?`<div class="seg" id="resSeg">${t.resident.map(([d,v],i)=>`<button aria-pressed="${i===0}">${d} día${d>1?'s':''} · ${eur(v)}</button>`).join('')}</div>`:
+  `<div class="seg"><button data-m="time" aria-pressed="${S.mode==='time'}">Tiempo fijo</button><button data-m="use" aria-pressed="${S.mode==='use'}">Pago por uso</button></div>`}
+  ${S.mode==='time'||resident?(resident?'':`<div class="picker"><button class="round" id="minus" aria-label="Menos tiempo" ${S.min<=25?'disabled':''}>−</button>
+    <div class="dur"><strong>${fmtDur(S.min)}</strong><span>termina ${nextDay?'el '+dayName(end)+' ':''}a las ${hm(end)}</span></div>
+    <button class="round" id="plus" aria-label="Más tiempo" ${S.min>=t.max?'disabled':''}>+</button></div>
+    <div class="quick">${quick.map(q=>`<button data-q="${q}" aria-pressed="${S.min===q}">${fmtDur(q)}${q===t.max?' máx':''}</button>`).join('')}</div>
+    ${later||gap?`<p class="small" style="text-align:center;margin:0">${later?'Empieza a contar '+(first.toDateString()!==n.toDateString()?'el '+dayName(first)+' ':'')+'a las '+hm(first)+'. ':''}${gap?'El reloj se para cuando no se paga (14:00–17:00, noches y festivos).':''}</p>`:''}`)
+  :`<p class="small" style="margin:6px 0">Aparca y vete. Cuando vuelvas, pulsa <b>Parar</b> y pagas solo los minutos usados (mínimo 25 min). Te avisamos antes del máximo de ${fmtDur(t.max)}.</p>`}
+  <button class="pay" id="go">${S.mode==='use'&&!resident?'Empezar a aparcar':(st.reg?'Pagar ':'Dejar pagado · ')+eur(cost)}</button>
+  <div class="methods">${['Apple Pay','Google Pay','Bizum','Tarjeta'].map(m=>`<button data-pm="${m}" aria-pressed="${S.method===m}">${m}</button>`).join('')}</div>`;
+}
+$('sheet').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=TARIFF[zoneOf().zone];
+  if(b.id==='minus')S.min=Math.max(25,S.min-5);
+  else if(b.id==='plus')S.min=Math.min(t.max,S.min+5);
+  else if(b.dataset.q)S.min=+b.dataset.q;
+  else if(b.dataset.m)S.mode=b.dataset.m;
+  else if(b.dataset.pm)S.method=b.dataset.pm;
+  else if(b.closest('#resSeg')){[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  else if(b.id==='go')return startSession();
+  save();renderSheet();
+});
+
+/* ---------- Sesión ---------- */
+function startSession(){
+  const z=zoneOf(), n=now(), resident=$('optRes').checked&&z.zone==='orange';
+  let days=1;if(resident){const i=[...$('resSeg').children].findIndex(x=>x.getAttribute('aria-pressed')==='true');days=TARIFF.orange.resident[i][0]}
+  const s={zone:z.id,start:n,mode:resident?'res':S.mode,plate:S.cars[S.car]};
+  if(resident){s.end=new Date(n.getFullYear(),n.getMonth(),n.getDate()+days-1,20);s.cost=TARIFF.orange.resident.find(r=>r[0]===days)[1];s.min=days*480}
+  else if(S.mode==='time'){s.min=S.min;s.end=endTime(n,S.min).end;s.cost=price(z.zone,S.min)}
+  else {s.min=TARIFF[z.zone].max;s.end=endTime(n,s.min).end;s.cost=0}
+  S.session=s;S.warned=false;save();
+  modal(`<div class="check">✓</div><h2 style="text-align:center">${s.mode==='use'?'Aparcamiento iniciado':'Pagado con '+S.method}</h2>
+  <p style="text-align:center;color:var(--mute)">${s.plate} · ${z.street}<br>${s.mode==='use'?'Cobramos al parar.':'Hasta las '+hm(s.end)+' · '+eur(s.cost)}</p>
+  <button class="pay" id="mOk">Ver mi tique</button>`);
+  $('mOk').onclick=()=>{closeModal();show('park')};
+}
+function usedMin(s,n){let m=0;for(const [a,b] of nextWindows(s.start,25)){if(a>=n)break;m+=((b<n?b:n)-a)/6e4}return Math.max(0,Math.round(m))}
+function renderTicket(){
+  const s=S.session, z=STREETS.find(x=>x.id===s.zone), t=TARIFF[z.zone], n=now();
+  const used=usedMin(s,n), left=s.mode==='res'?Math.max(0,(s.end-n)/6e4):Math.max(0,s.min-used), total=s.mode==='res'?Math.max(1,(s.end-s.start)/6e4):s.min;
+  const frac=Math.min(1,left/total), C=2*Math.PI*88;
+  const st=regStatus(n);
+  const live=s.mode==='use'?price(z.zone,Math.max(25,Math.min(used,t.max))):s.cost;
+  const big=s.mode==='res'?Math.ceil(left/1440)+' d':left>=60?Math.floor(left/60)+':'+pad(Math.floor(left%60)):Math.ceil(left)+'′';
+  $('v-ticket').innerHTML=`<div class="ticket ${z.zone==='orange'?'orange':''}">
+    <div class="row" style="opacity:1;font-weight:600"><span>${t.name}</span><span class="plate" style="border-color:#fff;color:#fff">${s.plate}</span></div>
+    <div class="ring"><svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="88" stroke="rgba(255,255,255,.25)" stroke-width="12" fill="none"/>
+    <circle cx="100" cy="100" r="88" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
+    <div><strong>${big}</strong><span>${left<=0?'tiempo agotado':st.reg?'restantes':'en pausa · gratis ahora'}</span></div></div>
+    <div class="row"><span>${z.street}</span><span>hasta ${hm(s.end)}</span></div>
+    <div class="row"><span>${s.mode==='use'?'Llevas '+fmtDur(used)+' de pago':'Pagado'}</span><span>${eur(live)}</span></div>
+  </div>
+  <div class="acts">
+    ${s.mode==='time'?`<button class="pay alt" id="ext" ${s.min>=t.max?'disabled':''}>+15 min · ${eur(Math.max(0,price(z.zone,Math.min(t.max,s.min+15))-s.cost))}</button>`:'<span></span>'}
+    <button class="pay ghost" id="find" ${s.mode==='time'?'':'style="grid-column:1/-1"'}>Ir a mi coche</button>
+    <button class="pay ${s.mode==='use'?'':'ghost'}" id="stop" style="grid-column:1/-1">${s.mode==='use'?'Parar y pagar '+eur(live):'He vuelto · terminar'}</button>
+  </div>
+  <p class="small pad" style="text-align:center">Demo: <button class="chip" id="ff">Avanzar 10 min ⏩</button></p>`;
+}
+$('v-ticket').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const s=S.session, z=STREETS.find(x=>x.id===s.zone), t=TARIFF[z.zone];
+  if(b.id==='ext')extend(15);
+  else if(b.id==='ff'){skew+=6e5;tick()}
+  else if(b.id==='find')toast('Ruta a pie: 4 min hasta '+z.street,false);
+  else if(b.id==='stop'){
+    const used=usedMin(s,now()), cost=s.mode==='use'?price(z.zone,Math.max(25,Math.min(used,t.max))):s.cost;
+    S.hist.unshift({street:z.street,zone:z.zone,date:now().toLocaleDateString('es-ES'),min:s.mode==='res'?s.min:s.mode==='use'?used:s.min,cost});
+    S.session=null;save();
+    modal(`<div class="check">✓</div><h2 style="text-align:center">Aparcamiento terminado</h2><p style="text-align:center;color:var(--mute)">${s.mode==='use'?'Has usado '+fmtDur(used)+' de pago. Total: <b>'+eur(cost)+'</b>':'Total pagado: <b>'+eur(cost)+'</b>'}<br>Factura enviada a tu correo.</p><button class="pay" id="mOk">Listo</button>`);
+    $('mOk').onclick=()=>{closeModal();show('park')};
+  }
+});
+function extend(m){
+  const s=S.session;if(!s||s.mode!=='time')return;
+  const z=STREETS.find(x=>x.id===s.zone), t=TARIFF[z.zone];
+  const nm=Math.min(t.max,s.min+m);if(nm===s.min)return toast('Has llegado al máximo de '+fmtDur(t.max)+'. Busca otra calle o un parking.',false);
+  s.min=nm;s.cost=price(z.zone,nm);s.end=endTime(s.start,nm).end;S.warned=false;save();render();toast('Ampliado hasta las '+hm(s.end),false);
+}
+
+/* ---------- Avisos ---------- */
+let tt;
+function toast(txt,withBtn){$('toastTxt').textContent=txt;$('toastBtn').style.display=withBtn?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),withBtn?8000:3000)}
+$('toastBtn').onclick=()=>{extend(15);$('toast').classList.remove('on')};
+function tick(){
+  const s=S.session;
+  if(s&&$('optWarn').checked&&!S.warned&&s.mode!=='res'){
+    const left=s.min-usedMin(s,now());
+    if(left<=10&&left>0){S.warned=true;save();toast(s.mode==='time'?'Te quedan '+Math.ceil(left)+' min en '+STREETS.find(z=>z.id===s.zone).street:'Llegas al máximo en '+Math.ceil(left)+' min: mueve el coche o para',s.mode==='time')}
+  }
+  render();
+}
+
+/* ---------- Multas ---------- */
+function renderFine(){
+  const type=$('fType').value, v=$('fTime').value;
+  if(!v){$('fRes').innerHTML='<span class="small">Indica la hora que pone el boletín.</span>';$('fPay').disabled=true;return}
+  const [h,m]=v.split(':').map(Number), n=now();
+  const at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,m);
+  const since=Math.round((n-at)/6e4);
+  if(since<0){$('fRes').innerHTML='<span class="small">La hora no puede ser posterior a ahora.</span>';$('fPay').disabled=true;return}
+  const row=FINES[type].find(r=>since<=r[0]);
+  $('fPay').disabled=!row;
+  $('fRes').innerHTML=row?`<span class="small">Hace ${fmtDur(since)} · ${type==='none'?'sin tique':type==='resident'?'tique del día anterior':since<=30?'dentro de los primeros 30 min':'más de 30 min'}</span><strong>${eur(row[1])}</strong><span class="small">en vez de la multa completa</span>`
+    :`<b>Fuera de plazo</b><p class="small">Ya no se puede anular desde la app. Te ayudamos a presentar alegaciones.</p>`;
+  $('fPay').textContent=row?'Anular por '+eur(row[1]):'Anular denuncia';
+}
+['fType','fTime'].forEach(i=>$(i).addEventListener('input',renderFine));
+$('fPay').onclick=()=>{const amt=$('fPay').textContent.replace('Anular por ','');modal(`<div class="check">✓</div><h2 style="text-align:center">Denuncia anulada</h2><p style="text-align:center;color:var(--mute)">Boletín ${$('fNum').value.replace(/[<>&"']/g,'')||'sin número'} · ${amt}<br>Recibirás el justificante por correo.</p><button class="pay" id="mOk">Listo</button>`);$('mOk').onclick=closeModal};
+
+/* ---------- Parkings ---------- */
+function renderGarages(){
+  $('gDur').textContent=fmtDur(S.min);
+  $('gList').innerHTML=[...GARAGES].sort((a,b)=>a.h-b.h).map((g,i)=>{const tot=g.h*S.min/60;return `<div class="item"><span class="ic">P</span><div class="grow"><b>${g.n}</b><span class="small">${g.dist} m · ${g.free} libres de ${g.cap}</span><div class="bar"><i style="width:${g.free/g.cap*100}%;background:${g.free<20?'var(--warn)':'var(--ok)'}"></i></div></div><div><div class="price">${eur(tot)}</div><button class="chip" data-g="${i}" style="margin-top:4px">Reservar</button></div></div>`}).join('');
+}
+$('gList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){b.textContent='Reservado ✓';b.disabled=true}});
+
+/* ---------- Cuenta ---------- */
+function renderAccount(){
+  $('cars').innerHTML=S.cars.map((c,i)=>`<button class="item" data-car="${i}" style="text-align:left;${i===S.car?'border-color:var(--blue)':''}"><span class="ic">${i+1}</span><span class="grow"><b class="plate" style="display:inline-block">${c}</b></span><span class="small">${i===S.car?'Activo':'Usar'}</span></button>`).join('');
+  $('hist').innerHTML=S.hist.length?S.hist.slice(0,8).map(h=>`<div class="item"><span class="ic" style="${h.zone==='orange'?'background:var(--orangeSoft);color:#c25000':''}">${h.zone==='blue'?'A':'N'}</span><div class="grow"><b>${h.street}</b><span class="small">${h.date} · ${fmtDur(h.min)}</span></div><div class="price">${eur(h.cost)}</div></div>`).join(''):'<p class="small">Aún no has aparcado con Cierzo.</p>';
+}
+$('cars').addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(b){S.car=+b.dataset.car;save();render()}});
+$('addCar').onclick=()=>{const v=$('newPlate').value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g,'');if(v){S.cars.push(v);S.car=S.cars.length-1;$('newPlate').value='';save();render()}};
+$('carBtn').onclick=()=>{S.car=(S.car+1)%S.cars.length;save();render()};
+$('optRes').addEventListener('change',render);
+
+/* ---------- Navegación ---------- */
+let view='park';
+function show(v){view=v;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));render()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+function modal(html){$('modalBody').innerHTML=html;$('modal').classList.add('on')}
+function closeModal(){$('modal').classList.remove('on')}
+function render(){
+  const ticket=view==='park'&&S.session;
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  $(ticket?'v-ticket':'v-'+view).classList.add('on');
+  $('plate').textContent=S.cars[S.car];
+  drawZones();
+  if(ticket)renderTicket();else if(view==='park')renderSheet();
+  if(view==='fines')renderFine();if(view==='garages')renderGarages();if(view==='account')renderAccount();
+}
+const n0=now();$('fTime').value=pad(Math.max(0,n0.getHours()))+':'+pad(Math.max(0,n0.getMinutes()-12<0?0:n0.getMinutes()-12));
+$('me').setAttribute('transform','translate('+centroid(zoneOf().d)+')');
+render();setInterval(tick,15000);
+}
+</script>
+</body>
+</html>
