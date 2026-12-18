@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Cierzo",
+    "slug": "cierzo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "es.cierzo.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "es.cierzo.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Cierzo usa tu ubicación para detectar en qué zona azul o naranja has aparcado."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "scheme": "cierzo",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
