@@ -3,7 +3,7 @@
 Web app para el móvil: marcas tus alergias, escaneas el código de barras y te dice
 si el producto las contiene, si puede llevar trazas o si faltan datos.
 
-- Los 14 alérgenos de declaración obligatoria en la UE, más ingredientes propios.
+- Los 14 alérgenos de declaración obligatoria en la UE, nuez por separado e ingredientes propios.
 - Datos de productos: [Open Food Facts](https://es.openfoodfacts.org) (licencia ODbL).
 - El perfil se guarda solo en el dispositivo. A Open Food Facts se envía el código, no las alergias.
 

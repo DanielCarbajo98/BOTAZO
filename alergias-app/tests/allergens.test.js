@@ -57,3 +57,18 @@ test('no se fía del idioma declarado (casos reales de Open Food Facts)', () => 
   assert.equal(status(es('Farinha, ovos, leite, sal'), ['eggs']), 'unknown');
   assert.equal(status({ lang: 'en', ingredients_text_en: 'Agua carbonatada, azúcar, acidulante' }, ['milk']), 'clear');
 });
+
+test('nuez por separado', () => {
+  assert.equal(status(es('harina, nueces, sal'), ['walnut']), 'danger');
+  assert.equal(status(es('harina, nuez pecana'), ['walnut']), 'danger');
+  assert.equal(status(es('sal. Puede contener nueces'), ['walnut']), 'warning');
+  assert.equal(status(es('sal', { allergens_tags: ['en:walnuts'] }), ['walnut']), 'danger');
+  // Otros frutos de cáscara, o el grupo sin especificar: precaución, no visto bueno.
+  assert.equal(status(es('azúcar, avellanas'), ['walnut']), 'warning');
+  assert.equal(status(es('azúcar, nuez de Brasil'), ['walnut']), 'warning');
+  assert.equal(status(es('azúcar', { allergens_tags: ['en:nuts'] }), ['walnut']), 'warning');
+  assert.equal(status(es('azúcar. Puede contener trazas de frutos de cáscara'), ['walnut']), 'warning');
+  assert.equal(status(es('sal, nuez moscada'), ['walnut']), 'clear');
+  // La alergia general sigue detectando la nuez.
+  assert.equal(status(es('harina, nueces'), ['nuts']), 'danger');
+});

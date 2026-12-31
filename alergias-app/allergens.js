@@ -12,6 +12,9 @@ export const ALLERGENS = [
   { id: 'soybeans', name: 'Soja', tag: 'en:soybeans', words: ['soja', 'soya', 'tofu', 'edamame', 'tempeh', 'miso', 'soy', 'soybean'] },
   { id: 'milk', name: 'Leche', tag: 'en:milk', words: ['leche', 'lacteo', 'lactea', 'lactosa', 'lactosuero', 'suero lacteo', 'caseina', 'caseinato', 'lactoalbumina', 'lactoglobulina', 'mantequilla', 'nata', 'queso', 'yogur', 'kefir', 'cuajada', 'milk', 'lactose', 'whey', 'casein', 'caseinate', 'butter', 'buttermilk', 'cream', 'cheese', 'yogurt', 'yoghurt', 'ghee'] },
   { id: 'nuts', name: 'Frutos de cáscara', tag: 'en:nuts', words: ['frutos de cascara', 'frutos secos', 'almendra', 'avellana', 'nuez', 'nueces', 'anacardo', 'pistacho', 'pacana', 'macadamia', 'praline', 'mazapan', 'nut', 'almond', 'hazelnut', 'walnut', 'cashew', 'pistachio', 'pecan', 'marzipan'] },
+  // Alergia concreta a la nuez (de nogal). Incluye la pacana por su alta reactividad cruzada.
+  // `group`: si solo consta el grupo general, no se puede descartar y se avisa.
+  { id: 'walnut', name: 'Nuez', tag: 'en:walnuts', group: 'nuts', words: ['nuez', 'nueces', 'nogal', 'pacana', 'pecan', 'pecana', 'walnut'], except: /(?:nuez|nueces) (?:de |del )?(?:brasil|macadamia|anacardo|caju|para)(?![a-z])/g },
   { id: 'celery', name: 'Apio', tag: 'en:celery', words: ['apio', 'apionabo', 'celery', 'celeriac'] },
   { id: 'mustard', name: 'Mostaza', tag: 'en:mustard', words: ['mostaza', 'mustard'] },
   { id: 'sesame', name: 'Sésamo', tag: 'en:sesame-seeds', words: ['sesamo', 'ajonjoli', 'tahini', 'tahin', 'sesame'] },
@@ -24,7 +27,7 @@ export const ALLERGENS = [
 const NOT_ALLERGENS = [
   'leche de coco', 'crema de coco', 'coconut milk', 'coconut cream',
   'mantequilla de cacao', 'cocoa butter', 'leche de arroz', 'rice milk',
-  'nuez moscada', 'nueces moscadas', 'sin gluten', 'gluten free',
+  'nuez moscada', 'nueces moscadas', 'nuez de cola', 'cola nut', 'kola nut', 'sin gluten', 'gluten free',
   'leche de avena', 'oat milk', 'leche de soja', 'soy milk',
   'leche de almendras', 'almond milk', 'peanut butter',
 ];
@@ -95,7 +98,7 @@ function readableLanguage(text, declared) {
 /**
  * status:
  *  - danger:  contiene algo del perfil
- *  - warning: puede contener trazas
+ *  - warning: posibles trazas, o consta el grupo general del alérgeno
  *  - unknown: faltan datos para decidir
  *  - clear:   no se ha encontrado nada (no equivale a "seguro")
  */
@@ -117,15 +120,21 @@ export function evaluate(product, profile) {
   const all = [...new Set(texts.map(([text]) => text))].join('\n');
   const { main, traces } = splitTraces(mask(normalize(all)));
 
-  const inTags = (tags, a) => (tags ?? []).some(
-    (t) => t === a.tag || findIn(tagText(t), a.words));
+  const find = (text, a) => findIn(a.except ? text.replace(a.except, ' ') : text, a.words);
+  const inTags = (tags, a) => (tags ?? []).some((t) => t === a.tag || find(tagText(t), a));
 
   const contains = [];
   const mayContain = [];
+  const related = [];
   for (const a of selected) {
-    const word = findIn(main, a.words);
+    const word = find(main, a);
+    const group = ALLERGENS.find((g) => g.id === a.group);
     if (word || inTags(product.allergens_tags, a)) contains.push({ name: a.name, word });
-    else if (findIn(traces, a.words) || inTags(product.traces_tags, a)) mayContain.push({ name: a.name });
+    else if (find(traces, a) || inTags(product.traces_tags, a)) mayContain.push({ name: a.name });
+    else if (group && (find(`${main} . ${traces}`, group)
+      || inTags([...(product.allergens_tags ?? []), ...(product.traces_tags ?? [])], group))) {
+      related.push(`Declara ${group.name.toLowerCase()} como ingrediente o traza: no se puede descartar ${a.name.toLowerCase()}.`);
+    }
   }
 
   // Sin lista de ingredientes en un idioma que sepamos leer no se puede descartar nada.
@@ -136,9 +145,9 @@ export function evaluate(product, profile) {
 
   let status = 'clear';
   if (contains.length) status = 'danger';
-  else if (mayContain.length) status = 'warning';
+  else if (mayContain.length || related.length) status = 'warning';
   else if (missing.length || !selected.length) status = 'unknown';
-  return { status, contains, mayContain, missing, ingredients: es || en || product.ingredients_text || '' };
+  return { status, contains, mayContain, missing: [...related, ...missing], ingredients: es || en || product.ingredients_text || '' };
 }
 
 export function allergenNames(tags) {

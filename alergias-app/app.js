@@ -6,7 +6,7 @@ const FIELDS = ['code', 'lang', 'product_name', 'product_name_es', 'brands', 'im
 const STORE = 'perfil-alergias';
 const VERDICTS = {
   danger: 'No es apto para ti',
-  warning: 'Puede contener trazas',
+  warning: 'Precaución',
   unknown: 'No se puede saber',
   clear: 'No se han detectado tus alérgenos',
 };
