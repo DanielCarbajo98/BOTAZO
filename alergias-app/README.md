@@ -23,3 +23,8 @@ servirla por **HTTPS**.
 - La búsqueda en el texto entiende español e inglés. En otros idiomas solo puede
   confirmar un alérgeno, nunca descartarlo (resultado «No se puede saber»).
 - «No se han detectado» no significa «seguro». Hay que leer siempre la etiqueta.
+
+## Publicación
+
+Con GitHub Pages (Settings → Pages → Deploy from a branch, carpeta `/ (root)`), la app
+queda en `https://danielcarbajo98.github.io/BOTAZO/alergias-app/`.
