@@ -1,0 +1,10 @@
+{
+  "name": "Escáner de alérgenos",
+  "short_name": "Alérgenos",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f6",
+  "theme_color": "#12463c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

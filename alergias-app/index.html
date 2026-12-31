@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12463c">
+  <title>Escáner de alérgenos</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Escáner de alérgenos</h1></header>
+  <main>
+    <details id="profile">
+      <summary><span>Mis alergias</span> <small id="summary"></small></summary>
+      <fieldset><legend>Marca las que tengas</legend><div id="allergens"></div></fieldset>
+      <label for="custom">Otros ingredientes, separados por comas</label>
+      <input id="custom" type="text" placeholder="kiwi, fresa" autocomplete="off">
+      <button type="button" id="save">Guardar</button>
+    </details>
+
+    <section aria-label="Escanear">
+      <div id="reader"></div>
+      <button type="button" id="scan">Escanear código de barras</button>
+      <form id="manual">
+        <label for="code">O escribe el número</label>
+        <div class="row">
+          <input id="code" inputmode="numeric" autocomplete="off" placeholder="8 a 13 cifras">
+          <button class="secondary">Buscar</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="message" role="status"></p>
+    <section id="result" aria-live="polite" hidden></section>
+  </main>
+  <footer>Datos de <a href="https://es.openfoodfacts.org">Open Food Facts</a>, aportados por voluntarios: pueden faltar o estar anticuados. Lee siempre la etiqueta del envase. Esta app no sustituye el consejo médico.</footer>
+  <script src="vendor/html5-qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

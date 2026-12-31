@@ -1,0 +1,40 @@
+:root { --ink:#16211e; --muted:#55635f; --bg:#f5f7f6; --card:#fff; --line:#cfd8d5; --brand:#12463c; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.5 system-ui,sans-serif; }
+header { background:var(--brand); color:#fff; padding:1rem; }
+h1 { font-size:1.25rem; margin:0 auto; max-width:32rem; }
+main, footer { max-width:32rem; margin:0 auto; padding:1rem; }
+main { display:grid; gap:1rem; }
+footer { color:var(--muted); font-size:.875rem; }
+details { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:.75rem 1rem; }
+summary { cursor:pointer; font-weight:600; }
+summary small { color:var(--muted); font-weight:400; }
+fieldset { border:0; padding:0; margin:.75rem 0; }
+legend { color:var(--muted); }
+#allergens { display:grid; grid-template-columns:1fr 1fr; }
+#allergens label { display:flex; align-items:center; gap:.5rem; min-height:44px; }
+#allergens input { width:1.25rem; height:1.25rem; flex:none; accent-color:var(--brand); }
+input[type=text], #code { width:100%; min-width:0; font:inherit; padding:.65rem; border:1px solid #7d8b87; border-radius:6px; background:#fff; color:inherit; }
+button { font:inherit; font-weight:600; min-height:48px; padding:.6rem 1rem; border:1px solid var(--brand); border-radius:6px; background:var(--brand); color:#fff; cursor:pointer; }
+button.secondary { background:#fff; color:var(--brand); }
+#save { margin-top:.75rem; }
+#scan { width:100%; }
+#reader { border-radius:8px; overflow:hidden; }
+#reader:not(:empty) { margin-bottom:.75rem; }
+#manual { margin-top:.75rem; }
+.row { display:flex; gap:.5rem; }
+#message { margin:0; }
+#message:empty { display:none; }
+#result { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.verdict { padding:1rem; color:#fff; }
+.verdict h2 { margin:0; font-size:1.5rem; line-height:1.25; }
+.verdict p { margin:.35rem 0 0; }
+.danger { background:#a61b1b; } .warning { background:#8a4b00; } .unknown { background:#46525c; } .clear { background:#17663a; }
+.body { padding:1rem; }
+.product { display:flex; gap:1rem; align-items:center; }
+.product img { width:72px; height:72px; object-fit:contain; }
+.body h3 { margin:0; font-size:1.05rem; overflow-wrap:anywhere; }
+.body h4 { margin:1rem 0 .15rem; font-size:1rem; }
+.body p { margin:0; overflow-wrap:anywhere; }
+.muted { color:var(--muted); }
+:focus-visible { outline:3px solid #2f7de1; outline-offset:2px; }
