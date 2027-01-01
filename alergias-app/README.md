@@ -28,3 +28,6 @@ servirla por **HTTPS**.
 
 Con GitHub Pages (Settings → Pages → Deploy from a branch, carpeta `/ (root)`), la app
 queda en `https://danielcarbajo98.github.io/BOTAZO/alergias-app/`.
+
+Al publicar cambios hay que subir el número de `version.txt`: así los móviles que ya
+tenían la app descargan la nueva versión al abrirla.
