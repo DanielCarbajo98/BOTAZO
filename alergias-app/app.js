@@ -153,9 +153,9 @@ async function lookup(code) {
 function renderResult() {
   const r = evaluate(product, profile);
   const verdict = el('div', '', `verdict ${r.status}`);
-  verdict.append(el('h2', VERDICTS[r.status]));
+  verdict.append(el('h2', r.status === 'warning' && r.mayContain.length ? 'Puede contener trazas' : VERDICTS[r.status]));
   if (r.contains.length) verdict.append(el('p', `Contiene: ${r.contains.map((c) => c.word && c.word !== c.name.toLowerCase() ? `${c.name} (${c.word})` : c.name).join(', ')}`));
-  if (r.mayContain.length) verdict.append(el('p', `Posibles trazas: ${r.mayContain.map((c) => c.name).join(', ')}`));
+  if (r.mayContain.length) verdict.append(el('p', `Trazas de: ${r.mayContain.map((c) => c.name).join(', ')}`));
   for (const m of r.missing) verdict.append(el('p', m));
   if (r.status !== 'danger') verdict.append(el('p', 'Confírmalo en la etiqueta antes de consumirlo.'));
 

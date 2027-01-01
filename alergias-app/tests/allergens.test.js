@@ -91,3 +91,13 @@ test('ingredientes en francés', () => {
   assert.equal(status(f('eau, noix de Saint-Jacques'), ['molluscs']), 'danger');
   assert.equal(status(f('sucre, huile. Traces éventuelles de lait'), ['milk']), 'warning');
 });
+
+test('trazas de nuez: declaradas o a través del grupo', () => {
+  const traces = (text, extra) => evaluate(es(text, extra), { allergens: ['walnut'], custom: [] });
+  assert.deepEqual(traces('azúcar. Puede contener trazas de nueces.').mayContain, [{ name: 'Nuez' }]);
+  for (const r of [traces('azúcar. Puede contener trazas de frutos de cáscara.'), traces('azúcar', { traces_tags: ['en:nuts'] })]) {
+    assert.equal(r.status, 'warning');
+    assert.match(r.mayContain[0].name, /podría incluir nuez/);
+  }
+  assert.equal(traces('azúcar, avellanas').mayContain.length, 0);
+});

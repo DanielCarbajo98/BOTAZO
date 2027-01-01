@@ -141,9 +141,10 @@ export function evaluate(product, profile) {
     const group = ALLERGENS.find((g) => g.id === a.group);
     if (word || inTags(product.allergens_tags, a)) contains.push({ name: a.name, word });
     else if (find(traces, a) || inTags(product.traces_tags, a)) mayContain.push({ name: a.name });
-    else if (group && (find(`${main} . ${traces}`, group)
-      || inTags([...(product.allergens_tags ?? []), ...(product.traces_tags ?? [])], group))) {
-      related.push(`Declara ${group.name.toLowerCase()} como ingrediente o traza: no se puede descartar ${a.name.toLowerCase()}.`);
+    else if (group && (find(main, group) || inTags(product.allergens_tags, group))) {
+      related.push(`Lleva ${group.name.toLowerCase()}: no se puede descartar ${a.name.toLowerCase()}.`);
+    } else if (group && (find(traces, group) || inTags(product.traces_tags, group))) {
+      mayContain.push({ name: `${group.name} (podría incluir ${a.name.toLowerCase()})` });
     }
   }
 
