@@ -1,8 +1,8 @@
 import { ALLERGENS, evaluate, allergenNames, isValidBarcode } from './allergens.js';
 
 const API = 'https://world.openfoodfacts.org/api/v2/product/';
-const FIELDS = ['code', 'lang', 'product_name', 'product_name_es', 'brands', 'image_front_small_url',
-  'ingredients_text', 'ingredients_text_es', 'ingredients_text_en', 'allergens_tags', 'traces_tags'].join(',');
+const FIELDS = ['code', 'lang', 'product_name', 'product_name_es', 'product_name_fr', 'brands', 'image_front_small_url',
+  'ingredients_text', 'ingredients_text_es', 'ingredients_text_en', 'ingredients_text_fr', 'allergens_tags', 'traces_tags'].join(',');
 const STORE = 'perfil-alergias';
 const VERDICTS = {
   danger: 'No es apto para ti',
@@ -168,7 +168,7 @@ function renderResult() {
     head.append(img);
   }
   const title = el('div');
-  title.append(el('h3', product.product_name_es || product.product_name || 'Producto sin nombre'),
+  title.append(el('h3', product.product_name_es || product.product_name || product.product_name_fr || 'Producto sin nombre'),
     el('p', product.brands, 'muted'));
   head.append(title);
   body.append(head);

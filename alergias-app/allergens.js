@@ -2,25 +2,25 @@
 // Regla general: ante la duda, avisar. Nunca se afirma que un producto es seguro.
 
 // Los 14 alérgenos de declaración obligatoria en la UE (Reglamento 1169/2011).
-// `tag` es el identificador de Open Food Facts; `words`, términos ES/EN ya sin tildes.
+// `tag` es el identificador de Open Food Facts; `words`, términos ES/EN/FR ya sin tildes.
 export const ALLERGENS = [
-  { id: 'gluten', name: 'Gluten', tag: 'en:gluten', words: ['gluten', 'trigo', 'cebada', 'centeno', 'avena', 'espelta', 'kamut', 'triticale', 'semola', 'cuscus', 'bulgur', 'seitan', 'malta', 'wheat', 'barley', 'rye', 'oat', 'spelt', 'semolina', 'malt', 'couscous'] },
-  { id: 'crustaceans', name: 'Crustáceos', tag: 'en:crustaceans', words: ['crustaceo', 'gamba', 'langostino', 'cangrejo', 'langosta', 'bogavante', 'cigala', 'camaron', 'krill', 'surimi', 'crustacean', 'shrimp', 'prawn', 'crab', 'lobster', 'crayfish'] },
-  { id: 'eggs', name: 'Huevo', tag: 'en:eggs', words: ['huevo', 'ovoalbumina', 'albumina', 'ovomucoide', 'yema', 'clara', 'mayonesa', 'lisozima', 'e1105', 'egg', 'albumin', 'albumen', 'mayonnaise', 'lysozyme'] },
-  { id: 'fish', name: 'Pescado', tag: 'en:fish', words: ['pescado', 'atun', 'salmon', 'bacalao', 'merluza', 'anchoa', 'boqueron', 'sardina', 'caballa', 'trucha', 'surimi', 'fish', 'tuna', 'cod', 'hake', 'anchovy', 'anchovies', 'sardine', 'mackerel', 'trout'] },
-  { id: 'peanuts', name: 'Cacahuete', tag: 'en:peanuts', words: ['cacahuete', 'cacahuate', 'mani', 'peanut', 'groundnut'] },
+  { id: 'gluten', name: 'Gluten', tag: 'en:gluten', words: ['gluten', 'trigo', 'cebada', 'centeno', 'avena', 'espelta', 'kamut', 'triticale', 'semola', 'cuscus', 'bulgur', 'seitan', 'malta', 'wheat', 'barley', 'rye', 'oat', 'spelt', 'semolina', 'malt', 'couscous', 'ble', 'froment', 'orge', 'seigle', 'avoine', 'epeautre', 'semoule', 'boulgour'] },
+  { id: 'crustaceans', name: 'Crustáceos', tag: 'en:crustaceans', words: ['crustaceo', 'gamba', 'langostino', 'cangrejo', 'langosta', 'bogavante', 'cigala', 'camaron', 'krill', 'surimi', 'crustacean', 'shrimp', 'prawn', 'crab', 'lobster', 'crayfish', 'crustace', 'crevette', 'crabe', 'homard', 'langouste', 'langoustine', 'ecrevisse'] },
+  { id: 'eggs', name: 'Huevo', tag: 'en:eggs', words: ['huevo', 'ovoalbumina', 'albumina', 'ovomucoide', 'yema', 'clara', 'mayonesa', 'lisozima', 'e1105', 'egg', 'albumin', 'albumen', 'mayonnaise', 'lysozyme', 'oeuf', 'albumine'] },
+  { id: 'fish', name: 'Pescado', tag: 'en:fish', words: ['pescado', 'atun', 'salmon', 'bacalao', 'merluza', 'anchoa', 'boqueron', 'sardina', 'caballa', 'trucha', 'surimi', 'fish', 'tuna', 'cod', 'hake', 'anchovy', 'anchovies', 'sardine', 'mackerel', 'trout', 'poisson', 'thon', 'saumon', 'cabillaud', 'morue', 'merlu', 'colin', 'lieu noir', 'anchois', 'maquereau', 'truite', 'hareng'] },
+  { id: 'peanuts', name: 'Cacahuete', tag: 'en:peanuts', words: ['cacahuete', 'cacahuate', 'mani', 'peanut', 'groundnut', 'arachide', 'cacahouete'] },
   { id: 'soybeans', name: 'Soja', tag: 'en:soybeans', words: ['soja', 'soya', 'tofu', 'edamame', 'tempeh', 'miso', 'soy', 'soybean'] },
-  { id: 'milk', name: 'Leche', tag: 'en:milk', words: ['leche', 'lacteo', 'lactea', 'lactosa', 'lactosuero', 'suero lacteo', 'caseina', 'caseinato', 'lactoalbumina', 'lactoglobulina', 'mantequilla', 'nata', 'queso', 'yogur', 'kefir', 'cuajada', 'milk', 'lactose', 'whey', 'casein', 'caseinate', 'butter', 'buttermilk', 'cream', 'cheese', 'yogurt', 'yoghurt', 'ghee'] },
-  { id: 'nuts', name: 'Frutos de cáscara', tag: 'en:nuts', words: ['frutos de cascara', 'frutos secos', 'almendra', 'avellana', 'nuez', 'nueces', 'anacardo', 'pistacho', 'pacana', 'macadamia', 'praline', 'mazapan', 'nut', 'almond', 'hazelnut', 'walnut', 'cashew', 'pistachio', 'pecan', 'marzipan'] },
+  { id: 'milk', name: 'Leche', tag: 'en:milk', words: ['leche', 'lacteo', 'lactea', 'lactosa', 'lactosuero', 'suero lacteo', 'caseina', 'caseinato', 'lactoalbumina', 'lactoglobulina', 'mantequilla', 'nata', 'queso', 'yogur', 'kefir', 'cuajada', 'milk', 'lactose', 'whey', 'casein', 'caseinate', 'butter', 'buttermilk', 'cream', 'cheese', 'yogurt', 'yoghurt', 'ghee', 'lait', 'laitier', 'laitiere', 'lactoserum', 'beurre', 'babeurre', 'creme', 'fromage', 'yaourt', 'caseine', 'emmental', 'mozzarella', 'parmesan', 'mascarpone', 'ricotta'] },
+  { id: 'nuts', name: 'Frutos de cáscara', tag: 'en:nuts', words: ['frutos de cascara', 'frutos secos', 'almendra', 'avellana', 'nuez', 'nueces', 'anacardo', 'pistacho', 'pacana', 'macadamia', 'praline', 'mazapan', 'nut', 'almond', 'hazelnut', 'walnut', 'cashew', 'pistachio', 'pecan', 'marzipan', 'fruits a coque', 'fruit a coque', 'amande', 'noisette', 'noix', 'cajou', 'pistache', 'massepain'] },
   // Alergia concreta a la nuez (de nogal). Incluye la pacana por su alta reactividad cruzada.
   // `group`: si solo consta el grupo general, no se puede descartar y se avisa.
-  { id: 'walnut', name: 'Nuez', tag: 'en:walnuts', group: 'nuts', words: ['nuez', 'nueces', 'nogal', 'pacana', 'pecan', 'pecana', 'walnut'], except: /(?:nuez|nueces) (?:de |del )?(?:brasil|macadamia|anacardo|caju|para)(?![a-z])/g },
-  { id: 'celery', name: 'Apio', tag: 'en:celery', words: ['apio', 'apionabo', 'celery', 'celeriac'] },
-  { id: 'mustard', name: 'Mostaza', tag: 'en:mustard', words: ['mostaza', 'mustard'] },
+  { id: 'walnut', name: 'Nuez', tag: 'en:walnuts', group: 'nuts', words: ['nuez', 'nueces', 'nogal', 'pacana', 'pecan', 'pecana', 'walnut', 'noix'], except: /(?:nuez|nueces|noix) (?:de |del |du )?(?:brasil|bresil|cajou|macadamia|anacardo|caju|para)(?![a-z])/g },
+  { id: 'celery', name: 'Apio', tag: 'en:celery', words: ['apio', 'apionabo', 'celery', 'celeriac', 'celeri'] },
+  { id: 'mustard', name: 'Mostaza', tag: 'en:mustard', words: ['mostaza', 'mustard', 'moutarde'] },
   { id: 'sesame', name: 'Sésamo', tag: 'en:sesame-seeds', words: ['sesamo', 'ajonjoli', 'tahini', 'tahin', 'sesame'] },
-  { id: 'sulphites', name: 'Sulfitos', tag: 'en:sulphur-dioxide-and-sulphites', words: ['sulfito', 'bisulfito', 'metabisulfito', 'dioxido de azufre', 'anhidrido sulfuroso', 'sulphite', 'sulfite', 'bisulphite', 'bisulfite', 'metabisulphite', 'metabisulfite', 'sulphur dioxide', 'sulfur dioxide', 'e220', 'e221', 'e222', 'e223', 'e224', 'e225', 'e226', 'e227', 'e228'] },
+  { id: 'sulphites', name: 'Sulfitos', tag: 'en:sulphur-dioxide-and-sulphites', words: ['sulfito', 'bisulfito', 'metabisulfito', 'dioxido de azufre', 'anhidrido sulfuroso', 'sulphite', 'sulfite', 'bisulphite', 'bisulfite', 'metabisulphite', 'metabisulfite', 'sulphur dioxide', 'sulfur dioxide', 'e220', 'e221', 'e222', 'e223', 'e224', 'e225', 'e226', 'e227', 'e228', 'disulfite', 'anhydride sulfureux', 'dioxyde de soufre', 'dioxyde de sulfure'] },
   { id: 'lupin', name: 'Altramuces', tag: 'en:lupin', words: ['altramuz', 'altramuces', 'lupino', 'lupin'] },
-  { id: 'molluscs', name: 'Moluscos', tag: 'en:molluscs', words: ['molusco', 'mejillon', 'almeja', 'ostra', 'calamar', 'pulpo', 'sepia', 'vieira', 'berberecho', 'caracol', 'mollusc', 'mollusk', 'mussel', 'clam', 'oyster', 'squid', 'octopus', 'scallop', 'cuttlefish'] },
+  { id: 'molluscs', name: 'Moluscos', tag: 'en:molluscs', words: ['molusco', 'mejillon', 'almeja', 'ostra', 'calamar', 'pulpo', 'sepia', 'vieira', 'berberecho', 'caracol', 'mollusc', 'mollusk', 'mussel', 'clam', 'oyster', 'squid', 'octopus', 'scallop', 'cuttlefish', 'mollusque', 'moule', 'huitre', 'calmar', 'encornet', 'poulpe', 'seiche', 'palourde', 'bulot', 'escargot', 'saint jacques'] },
 ];
 
 // Expresiones que contienen una palabra de la lista pero no son ese alérgeno.
@@ -30,16 +30,24 @@ const NOT_ALLERGENS = [
   'nuez moscada', 'nueces moscadas', 'nuez de cola', 'cola nut', 'kola nut', 'sin gluten', 'gluten free',
   'leche de avena', 'oat milk', 'leche de soja', 'soy milk',
   'leche de almendras', 'almond milk', 'peanut butter',
+  'trigo sarraceno', 'ble noir', 'cream of tartar', 'creme de tartre',
+  'lait de noix de coco', 'creme de noix de coco', 'lait de coco', 'creme de coco', 'noix de coco',
+  'beurre de cacao', 'lait de riz', 'noix de muscade', 'noix muscade', 'noix de cola', 'noix de kola',
+  'noix de jambon', 'noix de veau', 'sans gluten', 'noix de saint jacques',
+  'lait d avoine', 'lait de soja', 'lait d amande', 'beurre de cacahuete',
 ];
 // Bebidas y cremas vegetales: no son lácteos, pero su ingrediente sí cuenta.
 const KEEP = {
   'leche de avena': 'avena', 'oat milk': 'oat', 'leche de soja': 'soja', 'soy milk': 'soy',
   'leche de almendras': 'almendra', 'almond milk': 'almond', 'peanut butter': 'peanut',
+  'lait d avoine': 'avoine', 'lait de soja': 'soja', 'lait d amande': 'amande',
+  'beurre de cacahuete': 'cacahuete', 'noix de saint jacques': 'saint jacques',
 };
 
 export function normalize(text) {
   return String(text ?? '')
     .toLowerCase()
+    .replaceAll('œ', 'oe').replaceAll('æ', 'ae') // NFD no separa las ligaduras
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/\be[\s-](\d{3,4})/g, 'e$1') // "E-223" -> "e223"
     .replace(/_/g, '')                     // OFF marca alérgenos como _leche_
@@ -61,7 +69,7 @@ function mask(text) {
 function splitTraces(text) {
   const traces = [];
   const main = text.replace(
-    /(?:puede(?:n)? contener|trazas?|may (?:also )?contain|traces?)(?![a-z])[^.;\n]*/g,
+    /(?:puede(?:n)? contener|trazas?|may (?:also )?contain|traces?|(?:peut|peuvent) (?:egalement |aussi )?contenir|susceptibles? de contenir|presence (?:eventuelle|possible))(?![a-z])[^.;\n]*/g,
     (m) => { traces.push(m); return ' '; });
   return { main, traces: traces.join(' . ') };
 }
@@ -84,7 +92,7 @@ const LANGUAGE_HINTS = {
 };
 const HINTS = Object.entries(LANGUAGE_HINTS).map(([lang, w]) => [lang, new Set(w.split(' '))]);
 
-// Devuelve 'es', 'en' o null. `declared` solo sirve para desempatar.
+// Devuelve 'es', 'en', 'fr' o null. `declared` solo sirve para desempatar.
 function readableLanguage(text, declared) {
   const words = new Set(normalize(text).split(/[^a-z0-9]+/));
   const scores = HINTS.map(([lang, set]) => [lang, [...words].filter((w) => set.has(w)).length]);
@@ -92,7 +100,7 @@ function readableLanguage(text, declared) {
   if (!max) return null;
   const best = scores.filter(([, n]) => n === max).map(([lang]) => lang);
   const lang = best.length === 1 ? best[0] : best.find((l) => l === declared);
-  return lang === 'es' || lang === 'en' ? lang : null;
+  return ['es', 'en', 'fr'].includes(lang) ? lang : null;
 }
 
 /**
@@ -112,11 +120,13 @@ export function evaluate(product, profile) {
   const texts = [
     [product.ingredients_text_es, 'es'],
     [product.ingredients_text_en, 'en'],
+    [product.ingredients_text_fr, 'fr'],
     [product.ingredients_text, product.lang],
   ].filter(([text]) => text?.trim());
   const inLanguage = (lang) => texts.find(([t, declared]) => readableLanguage(t, declared) === lang)?.[0];
   const es = inLanguage('es');
   const en = inLanguage('en');
+  const fr = inLanguage('fr');
   const all = [...new Set(texts.map(([text]) => text))].join('\n');
   const { main, traces } = splitTraces(mask(normalize(all)));
 
@@ -140,14 +150,14 @@ export function evaluate(product, profile) {
   // Sin lista de ingredientes en un idioma que sepamos leer no se puede descartar nada.
   const missing = [];
   if (!all) missing.push('No hay lista de ingredientes registrada.');
-  else if (!es && !en) missing.push('La lista de ingredientes no se reconoce como español o inglés.');
+  else if (!es && !en && !fr) missing.push('La lista de ingredientes no se reconoce como español, inglés o francés.');
   else if (custom.length && !es) missing.push('Sin ingredientes en español no se pueden buscar los que has añadido a mano.');
 
   let status = 'clear';
   if (contains.length) status = 'danger';
   else if (mayContain.length || related.length) status = 'warning';
   else if (missing.length || !selected.length) status = 'unknown';
-  return { status, contains, mayContain, missing: [...related, ...missing], ingredients: es || en || product.ingredients_text || '' };
+  return { status, contains, mayContain, missing: [...related, ...missing], ingredients: es || en || fr || product.ingredients_text || '' };
 }
 
 export function allergenNames(tags) {

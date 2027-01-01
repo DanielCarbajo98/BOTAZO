@@ -20,7 +20,7 @@ servirla por **HTTPS**.
 ## Límites
 
 - Los datos los aportan voluntarios: pueden faltar o estar anticuados.
-- La búsqueda en el texto entiende español e inglés. En otros idiomas solo puede
+- La búsqueda en el texto entiende español, inglés y francés. En otros idiomas solo puede
   confirmar un alérgeno, nunca descartarlo (resultado «No se puede saber»).
 - «No se han detectado» no significa «seguro». Hay que leer siempre la etiqueta.
 

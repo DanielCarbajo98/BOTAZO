@@ -51,9 +51,9 @@ test('dígito de control', () => {
 });
 
 test('no se fía del idioma declarado (casos reales de Open Food Facts)', () => {
-  const fr = 'Farine de blé 34,8 %, sucre, huiles végétales, sel, lait écrémé en poudre';
-  assert.equal(status({ lang: 'fr', ingredients_text: fr, ingredients_text_en: '实验-Ingredients-EN' }, ['fish']), 'unknown');
-  assert.equal(status({ lang: 'fr', ingredients_text: fr, ingredients_text_en: fr }, ['fish']), 'unknown');
+  const it = 'Farina di frumento, zucchero, olio di palma, sale, latte';
+  assert.equal(status({ lang: 'it', ingredients_text: it, ingredients_text_en: '实验-Ingredients-EN' }, ['fish']), 'unknown');
+  assert.equal(status({ lang: 'it', ingredients_text: it, ingredients_text_en: it }, ['fish']), 'unknown');
   assert.equal(status(es('Farinha, ovos, leite, sal'), ['eggs']), 'unknown');
   assert.equal(status({ lang: 'en', ingredients_text_en: 'Agua carbonatada, azúcar, acidulante' }, ['milk']), 'clear');
 });
@@ -71,4 +71,23 @@ test('nuez por separado', () => {
   assert.equal(status(es('sal, nuez moscada'), ['walnut']), 'clear');
   // La alergia general sigue detectando la nuez.
   assert.equal(status(es('harina, nueces'), ['nuts']), 'danger');
+});
+
+test('ingredientes en francés', () => {
+  const f = (text, extra = {}) => ({ lang: 'fr', ingredients_text: text, ...extra });
+  const base = f('Farine de blé, sucre, sel, lait écrémé en poudre. Peut contenir œuf et fruits à coque.');
+  assert.equal(status(base, ['gluten']), 'danger');
+  assert.equal(status(base, ['milk']), 'danger');
+  assert.equal(status(base, ['eggs']), 'warning');
+  assert.equal(status(base, ['walnut']), 'warning');
+  assert.equal(status(base, ['fish']), 'clear');
+  assert.equal(status(base, [], ['kiwi']), 'unknown');
+  assert.equal(status(f("sucre, jaune d'ŒUF"), ['eggs']), 'danger');
+  assert.equal(status(f('sucre, cerneaux de noix'), ['walnut']), 'danger');
+  assert.equal(status(f('sucre, noix de cajou'), ['walnut']), 'warning');
+  assert.equal(status(f('sucre, noix de cajou'), ['nuts']), 'danger');
+  assert.equal(status(f('eau, lait de coco, noix de muscade, beurre de cacao, farine de blé noir'), ['milk', 'nuts', 'walnut', 'gluten']), 'clear');
+  assert.equal(status(f('eau, noix de Saint-Jacques'), ['nuts']), 'clear');
+  assert.equal(status(f('eau, noix de Saint-Jacques'), ['molluscs']), 'danger');
+  assert.equal(status(f('sucre, huile. Traces éventuelles de lait'), ['milk']), 'warning');
 });
