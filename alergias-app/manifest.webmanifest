@@ -1,10 +1,17 @@
 {
-  "name": "Escáner de alérgenos",
-  "short_name": "Alérgenos",
+  "name": "Traza, escáner de alérgenos",
+  "short_name": "Traza",
+  "description": "Escanea un producto y comprueba si lleva tus alérgenos.",
   "lang": "es",
-  "start_url": "./",
+  "id": "./",
+  "start_url": "app.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f7f6",
-  "theme_color": "#12463c",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "background_color": "#ffffff",
+  "theme_color": "#3a1a3c",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

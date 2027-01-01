@@ -1,12 +1,13 @@
 // El navegador guarda los archivos unos minutos. Al abrir la app (o volver a ella) se mira
 // version.txt; si ha cambiado, se vuelven a descargar los archivos y se recarga.
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'allergens.js', 'update.js'];
+const FILES = ['./', 'index.html', 'app.html', 'style.css', 'app.js', 'landing.js', 'allergens.js', 'store.js',
+  'verdict.js', 'card.js', 'card-view.js', 'transfer.js', 'update.js'];
 const KEY = 'version-app';
 const show = (v) => { document.getElementById('version').textContent = v ? `Versión ${v}.` : ''; };
 // No interrumpir un escaneo, un resultado o la edición de las alergias.
-const busy = () => !document.getElementById('result').hidden
-  || document.getElementById('reader').childElementCount > 0
-  || document.getElementById('profile').open;
+const visible = (id) => { const n = document.getElementById(id); return !!n && !n.hidden; };
+const busy = () => visible('result') || visible('editor')
+  || !!document.getElementById('reader')?.childElementCount || !!document.getElementById('label-text')?.value;
 
 async function check(force) {
   try {

@@ -1,11 +1,10 @@
-# Escáner de alérgenos
+# Traza
 
-Web app para el móvil: marcas tus alergias, escaneas el código de barras y te dice
-si el producto las contiene, si puede llevar trazas o si faltan datos.
+Web app para saber si un producto lleva tus alérgenos: guardas las alergias una vez,
+escaneas el código de barras y ves si los contiene, si puede tener trazas o si faltan datos.
 
-- Los 14 alérgenos de declaración obligatoria en la UE, nuez por separado e ingredientes propios.
-- Datos de productos: [Open Food Facts](https://es.openfoodfacts.org) (licencia ODbL).
-- El perfil se guarda solo en el dispositivo. A Open Food Facts se envía el código, no las alergias.
+Publicada en <https://danielcarbajo98.github.io/BOTAZO/alergias-app/>.
+Análisis de apps similares: [docs/analisis-competencia.md](docs/analisis-competencia.md).
 
 ## Uso
 
@@ -14,20 +13,27 @@ npm start   # http://localhost:8080
 npm test
 ```
 
-Son archivos estáticos, sin compilación. Para usar la cámara desde un móvil hay que
-servirla por **HTTPS**.
+Son archivos estáticos, sin compilación. En el móvil, la cámara necesita **HTTPS**.
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html`, `landing.js` | Portada con demostración |
+| `app.html`, `app.js` | La app: escanear, productos, alergias y tarjeta |
+| `allergens.js` | Detección. Ante la duda, avisa |
+| `verdict.js` | Muestra el resultado y subraya el motivo |
+| `store.js`, `transfer.js` | Datos del dispositivo y paso a otro móvil |
+| `card.js`, `card-view.js` | Tarjeta para restaurantes en 6 idiomas |
+| `update.js`, `version.txt` | Actualización automática |
+
+**Al publicar cambios hay que subir el número de `version.txt`.** Así los móviles descargan
+la versión nueva al abrir la app. Un archivo `.js` nuevo también va en la lista de `update.js`.
 
 ## Límites
 
-- Los datos los aportan voluntarios: pueden faltar o estar anticuados.
-- La búsqueda en el texto entiende español, inglés y francés. En otros idiomas solo puede
-  confirmar un alérgeno, nunca descartarlo (resultado «No se puede saber»).
-- «No se han detectado» no significa «seguro». Hay que leer siempre la etiqueta.
-
-## Publicación
-
-Con GitHub Pages (Settings → Pages → Deploy from a branch, carpeta `/ (root)`), la app
-queda en `https://danielcarbajo98.github.io/BOTAZO/alergias-app/`.
-
-Al publicar cambios hay que subir el número de `version.txt`: así los móviles que ya
-tenían la app descargan la nueva versión al abrirla.
+- Los datos son de [Open Food Facts](https://es.openfoodfacts.org) (ODbL), aportados por
+  voluntarios: pueden faltar o estar anticuados.
+- El texto se entiende en español, inglés y francés. En otros idiomas solo se puede confirmar
+  un alérgeno, nunca descartarlo.
+- Los ingredientes escritos a mano solo se buscan si la ficha está en español.
+- «No se ha detectado» no significa «seguro». Hay que leer siempre la etiqueta.
+- Las alergias y el historial viven en el navegador: se pierden si se borran sus datos.

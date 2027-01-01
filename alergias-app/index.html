@@ -2,42 +2,89 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12463c">
-  <title>Escáner de alérgenos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a1a3c">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/180.png">
+  <meta name="apple-mobile-web-app-title" content="Traza">
   <link rel="stylesheet" href="style.css">
+  <title>Traza: escáner de alérgenos para la compra</title>
+  <meta name="description" content="Guarda tus alergias una vez, escanea el código de barras y comprueba si el producto las lleva, si puede tener trazas o si faltan datos. Sin crear una cuenta.">
+  <link rel="canonical" href="https://danielcarbajo98.github.io/BOTAZO/alergias-app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Traza: escáner de alérgenos para la compra">
+  <meta property="og:description" content="Guarda tus alergias una vez y escanea. Sin crear una cuenta.">
+  <meta property="og:url" content="https://danielcarbajo98.github.io/BOTAZO/alergias-app/">
+  <meta property="og:image" content="https://danielcarbajo98.github.io/BOTAZO/alergias-app/icons/portada.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('app.html');</script>
 </head>
 <body>
-  <header><h1>Escáner de alérgenos</h1></header>
-  <main>
-    <details id="profile">
-      <summary><span>Mis alergias</span> <small id="summary"></small></summary>
-      <fieldset><legend>Marca las que tengas</legend><div id="allergens"></div></fieldset>
-      <label for="custom">Otros ingredientes, separados por comas</label>
-      <input id="custom" type="text" placeholder="kiwi, fresa" autocomplete="off">
-      <button type="button" id="save">Guardar</button>
-    </details>
-
-    <section aria-label="Escanear">
-      <div id="reader"></div>
-      <button type="button" id="scan">Escanear código de barras</button>
-      <form id="manual">
-        <label for="code">O escribe el número</label>
-        <div class="row">
-          <input id="code" inputmode="numeric" autocomplete="off" placeholder="8 a 13 cifras">
-          <button class="secondary">Buscar</button>
+  <div class="hero">
+    <header class="wrap top">
+      <a class="brand" href="./"><img src="logo-claro.svg" alt="">Traza</a>
+      <nav aria-label="Principal">
+        <a href="#respuestas">Qué te dice</a><a href="#funciones">Qué puedes hacer</a><a href="#preguntas">Preguntas</a>
+        <a class="btn light" href="app.html">Abrir la app</a>
+      </nav>
+    </header>
+    <div class="wrap grid">
+      <div>
+        <h1>Escanea el paquete antes de echarlo al carro</h1>
+        <p class="lead">Guarda las alergias de casa una sola vez. Con el código de barras, Traza busca en los ingredientes y te avisa de lo que encuentra, también de las trazas.</p>
+        <a class="btn light" href="app.html">Empezar a escanear</a>
+        <p class="fine">Gratis en esta primera versión. Sin cuenta y sin instalar nada.</p>
+      </div>
+      <div class="demo" aria-label="Demostración">
+        <fieldset class="allergens" id="demo-pick"><legend>Pruébalo: ¿a qué tienes alergia?</legend></fieldset>
+        <div class="pack">
+          <div id="demo-verdict" aria-live="polite"></div>
+          <div class="text"><h2>Galletas de avena con cacao</h2><div id="demo-text"></div><p class="soft" style="margin-top:.6rem;font-size:.9rem">Producto de ejemplo</p></div>
         </div>
-      </form>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="band wrap" id="respuestas">
+      <h2>Cuatro respuestas, sin medias tintas</h2>
+      <p class="intro">Una traza no es un ingrediente, y «no hay datos» no es lo mismo que «no lleva». Traza nunca te dirá que un producto es seguro.</p>
+      <div class="answers" id="answers"></div>
     </section>
 
-    <p id="message" role="status"></p>
-    <section id="result" aria-live="polite" hidden></section>
+    <section class="peach" id="funciones">
+      <div class="band wrap two">
+        <div>
+          <h2>Pensado para la compra de toda la familia</h2>
+          <dl class="feats">
+            <div><dt>Cada persona, con sus alergias</dt><dd>Los 14 alérgenos de declaración obligatoria en la UE, la nuez por separado y cualquier otro ingrediente que escribas. Un escaneo responde por todos.</dd></div>
+            <div><dt>Tus productos, guardados</dt><dd>Lo que escaneas queda en el historial. Marca los habituales como favoritos y te avisará si cambia su ficha.</dd></div>
+            <div><dt>Si el producto no aparece</dt><dd>Pega la lista de ingredientes de la etiqueta y Traza la revisa igual.</dd></div>
+            <div><dt>Compras en Francia</dt><dd>Entiende ingredientes en español, inglés y francés.</dd></div>
+          </dl>
+        </div>
+        <div class="card" lang="fr" id="sample-card"></div>
+      </div>
+    </section>
+
+    <section class="band wrap" id="preguntas">
+      <h2>Antes de fiarte</h2>
+      <p class="intro">Traza ayuda a descartar rápido, pero la última palabra la tiene el envase.</p>
+      <div class="faq">
+        <details open><summary>¿Puedo fiarme si sale en verde?</summary><p>No del todo. Verde significa que no hemos encontrado tus alérgenos en la ficha, y la ficha puede estar incompleta o ser de una receta antigua. Lee siempre la etiqueta, sobre todo la frase «puede contener». Traza no es un producto sanitario ni sustituye a tu alergólogo.</p></details>
+        <details><summary>¿De dónde salen los datos?</summary><p>De <a href="https://es.openfoodfacts.org">Open Food Facts</a>, una base de datos abierta que completan voluntarios de todo el mundo. Si un producto no está o tiene errores, puedes corregirlo allí.</p></details>
+        <details><summary>¿Quién ve mis alergias?</summary><p>Nadie. Las alergias y el historial se guardan solo en tu dispositivo. Al buscar un producto, Open Food Facts recibe el código de barras y, como cualquier web, tu dirección IP. La página está alojada en GitHub. No hay cuentas, anuncios ni herramientas de seguimiento.</p></details>
+        <details><summary>¿Cómo la pongo en la pantalla de inicio?</summary><p>En iPhone, ábrela en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». En Android, abre el menú de Chrome y elige «Instalar aplicación». Hazlo antes de apuntar tus alergias: en iPhone la versión instalada guarda sus propios datos.</p></details>
+        <details><summary>¿Y si hay una reacción?</summary><p>Traza no sirve para emergencias. Sigue el plan de tu alergólogo y, si es grave, llama al 112.</p></details>
+      </div>
+    </section>
+
+    <section class="end"><div class="band wrap"><h2>La próxima etiqueta, con ayuda</h2><div class="row"><a class="btn light" href="app.html">Abrir Traza</a></div></div></section>
   </main>
-  <footer>Datos de <a href="https://es.openfoodfacts.org">Open Food Facts</a>, aportados por voluntarios: pueden faltar o estar anticuados. Lee siempre la etiqueta del envase. Esta app no sustituye el consejo médico. <span id="version"></span></footer>
-  <script src="vendor/html5-qrcode.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <footer class="site"><div class="wrap"><p>Datos de productos: Open Food Facts, con licencia ODbL.</p><p>Lee siempre la etiqueta del envase. <span id="version"></span></p></div></footer>
+  <script type="module" src="landing.js"></script>
   <script type="module" src="update.js"></script>
 </body>
 </html>

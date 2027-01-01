@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a1a3c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/180.png">
+  <meta name="apple-mobile-web-app-title" content="Traza">
+  <link rel="stylesheet" href="style.css">
+  <title>Traza: escanear</title>
+  <meta name="robots" content="noindex">
+</head>
+<body class="app">
+  <header><div class="bar"><a class="brand" href="index.html"><img src="logo.svg" alt="">Traza</a></div></header>
+  <main>
+    <section id="escanear">
+      <h1>¿Qué vas a comprar?</h1>
+      <div class="for"><span id="people-summary"></span><a href="#personas">Cambiar alergias</a></div>
+      <div id="reader"></div>
+      <button type="button" class="btn" id="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M12 8v8M16 8v8"/></svg><span>Escanear producto</span></button>
+      <p id="message" role="status"></p>
+      <div id="result" class="result" hidden></div>
+      <details class="panel" id="other">
+        <summary><strong>No puedo escanearlo o no aparece</strong></summary>
+        <div class="stack" style="margin-top:1rem">
+          <form id="manual" class="stack">
+            <label class="field" for="code">Número del código de barras</label>
+            <div class="row"><input type="text" id="code" inputmode="numeric" autocomplete="off" placeholder="8 a 13 cifras"><button class="btn quiet">Buscar</button></div>
+          </form>
+          <div><input type="file" id="photo" accept="image/*" hidden><button type="button" class="btn quiet" id="photo-button">Usar una foto del código</button></div>
+          <form id="label-form" class="stack">
+            <label class="field" for="label-text">Ingredientes de la etiqueta</label>
+            <textarea id="label-text" placeholder="Pega o escribe la lista completa, incluido «puede contener…»"></textarea>
+            <p class="soft">En iPhone, mantén pulsado el recuadro y elige «Escanear texto» para leerla con la cámara. Repasa que no falte nada.</p>
+            <div><button class="btn quiet">Revisar ingredientes</button></div>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section id="historial" hidden>
+      <h1>Tus productos</h1>
+      <div class="row" id="filters">
+        <label class="pick"><input type="radio" name="filter" value="all" checked><span>Todos</span></label>
+        <label class="pick"><input type="radio" name="filter" value="fav"><span>Favoritos</span></label>
+        <input type="text" id="search" placeholder="Buscar por nombre o marca" aria-label="Buscar producto">
+      </div>
+      <p id="history-empty" class="panel"></p>
+      <ul class="list" id="history-list"></ul>
+      <div><button type="button" class="link" id="clear-history">Borrar historial (conserva los favoritos)</button></div>
+    </section>
+
+    <section id="personas" hidden>
+      <h1 id="people-title">Alergias</h1>
+      <p id="people-message" class="change" role="status" hidden></p>
+      <ul class="list" id="people-list"></ul>
+      <div class="row" id="people-actions"><button type="button" class="btn quiet" id="add-person">Añadir otra persona</button><button type="button" class="link" id="share-people">Pasar a otro móvil</button></div>
+      <form id="editor" class="panel stack" hidden>
+        <p id="editor-intro">Solo tienes que hacerlo una vez. Se queda guardado en este dispositivo.</p>
+        <fieldset class="allergens" id="allergens"><legend>¿Qué hay que evitar?</legend></fieldset>
+        <label class="field">Otros ingredientes, separados por comas<input type="text" id="custom" placeholder="kiwi, fresa" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" id="strict"><span><strong>Evitar también las trazas</strong><br>Si puede contenerlas, saldrá «No es apto».</span></label>
+        <label class="field">Nombre (opcional)<input type="text" id="name" maxlength="30" autocomplete="off" placeholder="Para distinguir a cada persona"></label>
+        <p id="editor-error" class="change" role="alert" hidden></p>
+        <div class="row"><button class="btn">Guardar</button><button type="button" class="link" id="cancel">Cancelar</button><button type="button" class="link" id="remove">Eliminar persona</button></div>
+      </form>
+    </section>
+
+    <section id="tarjeta" hidden>
+      <h1>Tarjeta para restaurantes</h1>
+      <div class="row">
+        <label class="field" id="card-person-field">Persona<select id="card-person"></select></label>
+        <label class="field">Idioma<select id="card-lang"></select></label>
+      </div>
+      <div class="card" id="card"></div>
+      <p id="card-note" class="change" hidden>Los ingredientes que escribiste a mano no se traducen.</p>
+      <div class="row"><button type="button" class="btn quiet" id="card-share">Compartir</button><button type="button" class="link" id="card-print">Imprimir</button></div>
+    </section>
+  </main>
+  <footer>Datos de <a href="https://es.openfoodfacts.org">Open Food Facts</a>, que completan voluntarios: pueden faltar o estar anticuados. Lee siempre la etiqueta. Traza no sustituye el consejo médico. <span id="version"></span></footer>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#escanear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M12 8v8M16 8v8"/></svg>Escanear</a>
+    <a href="#historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4.5 9A8 8 0 1 1 4 12M4 5v4h4"/></svg>Productos</a>
+    <a href="#personas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5.500 8-5.500s7 1.500 8 5.500"/></svg>Alergias</a>
+    <a href="#tarjeta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM7 10h6M7 14h10"/></svg>Tarjeta</a>
+  </nav>
+  <script src="vendor/html5-qrcode.min.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="update.js"></script>
+</body>
+</html>

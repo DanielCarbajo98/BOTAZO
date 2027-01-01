@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, isValidBarcode } from '../allergens.js';
+import { evaluate, highlights, isValidBarcode } from '../allergens.js';
 
 const es = (text, extra = {}) => ({ lang: 'es', ingredients_text_es: text, ...extra });
 const status = (p, allergens, custom = []) => evaluate(p, { allergens, custom }).status;
@@ -100,4 +100,13 @@ test('trazas de nuez: declaradas o a través del grupo', () => {
     assert.match(r.mayContain[0].name, /podría incluir nuez/);
   }
   assert.equal(traces('azúcar, avellanas').mayContain.length, 0);
+});
+
+test('subraya los términos en el texto original', () => {
+  const words = (text, allergens, custom = []) => highlights(text, { allergens, custom }).map(([a, b]) => text.slice(a, b));
+  assert.deepEqual(words('Azúcar, LECHE, leche de coco', ['milk']), ['LECHE']);
+  assert.deepEqual(words("sucre, jaune d'ŒUF, sel", ['eggs']), ['ŒUF']);
+  assert.deepEqual(words('leche de almendras', ['milk', 'nuts']), ['almendras'].map((w) => w.slice(0, -1)));
+  assert.deepEqual(words('noix de cajou, noix', ['walnut']), ['noix']);
+  assert.deepEqual(words('agua, Plátanos', [], ['plátano']), ['Plátanos']);
 });

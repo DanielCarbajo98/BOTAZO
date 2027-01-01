@@ -161,6 +161,43 @@ export function evaluate(product, profile) {
   return { status, contains, mayContain, missing: [...related, ...missing], ingredients: es || en || fr || product.ingredients_text || '' };
 }
 
+// Posiciones [inicio, fin, nombre] de los términos del perfil dentro del texto original.
+// Solo sirve para subrayar el motivo: el veredicto lo decide evaluate().
+export function highlights(text, profile) {
+  let folded = '';
+  const origin = [];
+  [...text].reduce((pos, ch) => {
+    const plain = ch.toLowerCase().replace('œ', 'oe').replace('æ', 'ae')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ' ');
+    for (const c of plain) { folded += c; origin.push([pos, pos + ch.length]); }
+    return pos + ch.length;
+  }, 0);
+  const blank = (m) => ' '.repeat(m.length);
+  for (const phrase of NOT_ALLERGENS) {
+    folded = folded.replaceAll(phrase, (m) => {
+      const keep = KEEP[phrase];
+      if (!keep) return blank(m);
+      const at = m.indexOf(keep);
+      return ' '.repeat(at) + keep + ' '.repeat(m.length - at - keep.length);
+    });
+  }
+  const selected = [
+    ...ALLERGENS.filter((a) => profile.allergens.includes(a.id)),
+    ...profile.custom.map((name) => ({ name, words: [normalize(name).replace(/[.;\n]/g, '')] })),
+  ];
+  const found = [];
+  for (const a of selected) {
+    const source = a.except ? folded.replace(a.except, blank) : folded;
+    for (const word of a.words.filter(Boolean)) {
+      for (const m of source.matchAll(new RegExp(wordRegex(word), 'g'))) {
+        found.push([origin[m.index][0], origin[m.index + m[0].length - 1][1], a.name]);
+      }
+    }
+  }
+  found.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  return found.filter((r, i) => !found.slice(0, i).some((q) => r[0] < q[1]));
+}
+
 export function allergenNames(tags) {
   return [...new Set((tags ?? []).map((t) =>
     ALLERGENS.find((a) => a.tag === t)?.name ?? t.replace(/^[a-z]{2,3}:/, '').replaceAll('-', ' ')))];
